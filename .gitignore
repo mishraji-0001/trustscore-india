@@ -1,0 +1,25 @@
+# dependencies
+node_modules/
+venv/
+.venv/
+env/
+__pycache__/
+*.pyc
+
+# secrets
+.env
+.env.*
+!.env.example
+credentials.json
+secrets.json
+
+# build output
+dist/
+build/
+.next/
+target/
+bin/
+obj/
+*.exe
+*.log
+.DS_Store

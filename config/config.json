@@ -1,0 +1,41 @@
+{
+    "app": {
+        "name": "TrustScore India",
+        "version": "1.0.0",
+        "environment": "development"
+    },
+    "database": {
+        "host": "localhost",
+        "port": 5432,
+        "name": "trustscore",
+        "user": "trustscore",
+        "password": "password"
+    },
+    "redis": {
+        "host": "localhost",
+        "port": 6379
+    },
+    "clients": {
+        "paytm": {
+            "weight_upi": 0.30,
+            "weight_merchant": 0.25,
+            "weight_wallet": 0.20,
+            "weight_bill": 0.15,
+            "weight_shopping": 0.10
+        },
+        "phonepe": {
+            "weight_upi": 0.35,
+            "weight_insurance": 0.25,
+            "weight_gold": 0.15,
+            "weight_investment": 0.15,
+            "weight_travel": 0.10
+        },
+        "sbi": {
+            "weight_upi": 0.25,
+            "weight_gst": 0.25,
+            "weight_epfo": 0.20,
+            "weight_finacle": 0.15,
+            "weight_kcc": 0.15
+        }
+    }
+}

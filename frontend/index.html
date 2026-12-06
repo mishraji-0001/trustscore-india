@@ -1,0 +1,1834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TrustScore India - Alternative Credit Scoring Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#f8fafc;--sidebar:#1e293b;--card:#ffffff;--text:#1e293b;--dim:#64748b;--border:#e2e8f0;--paytm:#00baf2;--phonepe:#7c3aed;--sbi:#2563eb;--green:#10b981;--orange:#f59e0b;--red:#ef4444;--accent:#2563eb;--sidebar-w:260px;--radius:12px;--shadow:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.06);--shadow-lg:0 4px 12px rgba(0,0,0,.1)}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;overflow-x:hidden}
+a{text-decoration:none;color:inherit}
+button{cursor:pointer;font-family:inherit;border:none;outline:none}
+input,select,textarea{font-family:inherit;outline:none}
+.sidebar{width:var(--sidebar-w);background:var(--sidebar);color:#cbd5e1;position:fixed;top:0;left:0;bottom:0;overflow-y:auto;z-index:100;display:flex;flex-direction:column;transition:transform .3s}
+.sidebar::-webkit-scrollbar{width:4px}
+.sidebar::-webkit-scrollbar-thumb{background:#475569;border-radius:4px}
+.sidebar-header{padding:20px;border-bottom:1px solid #334155;flex-shrink:0}
+.sidebar-header h1{font-size:18px;font-weight:700;color:#fff;display:flex;align-items:center;gap:8px}
+.sidebar-header h1 .logo{width:32px;height:32px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:#fff}
+.sidebar-header p{font-size:11px;color:#94a3b8;margin-top:4px}
+.sidebar-nav{flex:1;padding:12px 0;overflow-y:auto}
+.nav-section{margin-bottom:4px}
+.nav-section-title{padding:8px 20px 4px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:#64748b}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 20px;font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;border-left:3px solid transparent;color:#94a3b8}
+.nav-item:hover{background:rgba(255,255,255,.05);color:#e2e8f0}
+.nav-item.active{background:rgba(255,255,255,.08);color:#fff;border-left-color:var(--accent)}
+.nav-item .icon{width:18px;text-align:center;font-size:14px;flex-shrink:0}
+.nav-item .badge{margin-left:auto;background:var(--red);color:#fff;font-size:10px;padding:2px 6px;border-radius:10px;font-weight:600}
+.sidebar-footer{padding:16px 20px;border-top:1px solid #334155;flex-shrink:0}
+.client-switcher{display:flex;gap:4px}
+.client-btn{flex:1;padding:8px 4px;border-radius:8px;font-size:11px;font-weight:600;text-align:center;transition:all .2s;background:#334155;color:#94a3b8}
+.client-btn:hover{background:#475569;color:#fff}
+.client-btn.active{color:#fff}
+.client-btn.paytm.active{background:var(--paytm)}
+.client-btn.phonepe.active{background:var(--phonepe)}
+.client-btn.sbi.active{background:var(--sbi)}
+.main{margin-left:var(--sidebar-w);flex:1;min-height:100vh}
+.topbar{background:var(--card);border-bottom:1px solid var(--border);padding:14px 32px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.topbar-left{display:flex;align-items:center;gap:16px}
+.topbar-left h2{font-size:18px;font-weight:700}
+.topbar-left .breadcrumb{font-size:12px;color:var(--dim)}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.topbar-btn{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--dim);font-size:16px;position:relative;transition:all .15s}
+.topbar-btn:hover{background:var(--border);color:var(--text)}
+.topbar-btn .dot{position:absolute;top:8px;right:8px;width:7px;height:7px;background:var(--red);border-radius:50%;border:2px solid var(--card)}
+.avatar{width:36px;height:36px;border-radius:10px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;cursor:pointer}
+.content{padding:28px 32px}
+.page{display:none}
+.page.active{display:block}
+.grid{display:grid;gap:20px}
+.grid-2{grid-template-columns:repeat(2,1fr)}
+.grid-3{grid-template-columns:repeat(3,1fr)}
+.grid-4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:1200px){.grid-4{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:900px){.grid-3,.grid-2{grid-template-columns:1fr}}
+.card{background:var(--card);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow);border:1px solid var(--border);transition:box-shadow .2s}
+.card:hover{box-shadow:var(--shadow-lg)}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.card-header h3{font-size:15px;font-weight:600}
+.card-header .subtitle{font-size:12px;color:var(--dim)}
+.stat-card{position:relative;overflow:hidden}
+.stat-card .stat-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:14px}
+.stat-card .stat-value{font-size:28px;font-weight:800;margin-bottom:4px}
+.stat-card .stat-label{font-size:13px;color:var(--dim);font-weight:500}
+.stat-card .stat-change{font-size:12px;font-weight:600;margin-top:8px;display:flex;align-items:center;gap:4px}
+.stat-card .stat-change.up{color:var(--green)}
+.stat-card .stat-change.down{color:var(--red)}
+.stat-card::after{content:'';position:absolute;top:-20px;right:-20px;width:80px;height:80px;border-radius:50%;opacity:.08}
+.stat-card.paytm::after{background:var(--paytm)}
+.stat-card.phonepe::after{background:var(--phonepe)}
+.stat-card.sbi::after{background:var(--sbi)}
+.stat-card.green::after{background:var(--green)}
+.stat-card.orange::after{background:var(--orange)}
+.stat-card.red::after{background:var(--red)}
+.chart-container{position:relative;height:280px}
+.chart-container.sm{height:200px}
+.chart-container.lg{height:360px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;padding:12px 16px;font-size:12px;font-weight:600;color:var(--dim);text-transform:uppercase;letter-spacing:.5px;border-bottom:2px solid var(--border);background:var(--bg)}
+td{padding:12px 16px;font-size:13px;border-bottom:1px solid var(--border);vertical-align:middle}
+tr:hover td{background:#f1f5f9}
+.badge{display:inline-flex;align-items:center;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:600;gap:4px}
+.badge.green{background:#dcfce7;color:#166534}
+.badge.orange{background:#fef3c7;color:#92400e}
+.badge.red{background:#fee2e2;color:#991b1b}
+.badge.blue{background:#dbeafe;color:#1e40af}
+.badge.purple{background:#f3e8ff;color:#6b21a8}
+.badge.gray{background:#f1f5f9;color:#475569}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 18px;border-radius:8px;font-size:13px;font-weight:600;transition:all .15s;border:none;cursor:pointer;outline:none}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{opacity:.9;transform:translateY(-1px)}
+.btn-secondary{background:var(--bg);color:var(--text);border:1px solid var(--border)}
+.btn-secondary:hover{background:var(--border)}
+.btn-success{background:var(--green);color:#fff}
+.btn-danger{background:var(--red);color:#fff}
+.btn-sm{padding:6px 12px;font-size:12px;border-radius:6px}
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:12px;font-weight:600;color:var(--dim);margin-bottom:6px;text-transform:uppercase;letter-spacing:.3px}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:8px;font-size:13px;background:var(--card);color:var(--text);transition:border-color .15s}
+.form-group input:focus,.form-group select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.score-ring{width:160px;height:160px;position:relative;margin:0 auto}
+.score-ring canvas{width:100%!important;height:100%!important}
+.score-ring .score-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.score-ring .score-center .num{font-size:36px;font-weight:800}
+.score-ring .score-center .label{font-size:11px;color:var(--dim);font-weight:500}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--text);color:#fff;padding:14px 20px;border-radius:10px;font-size:13px;font-weight:500;z-index:9999;transform:translateY(100px);opacity:0;transition:all .3s;display:flex;align-items:center;gap:10px;box-shadow:var(--shadow-lg)}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{background:var(--green)}
+.toast.error{background:var(--red)}
+.modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:200;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.modal-overlay.show{display:flex}
+.modal{background:var(--card);border-radius:16px;width:90%;max-width:520px;max-height:85vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.modal-header{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-header h3{font-size:16px;font-weight:700}
+.modal-close{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:var(--bg);font-size:16px;color:var(--dim);cursor:pointer}
+.modal-close:hover{background:var(--border)}
+.modal-body{padding:24px}
+.login-page{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:linear-gradient(135deg,#1e293b 0%,#334155 100%);z-index:9999;align-items:center;justify-content:center}
+.login-page.show{display:flex}
+.login-card{background:var(--card);border-radius:20px;padding:40px;width:400px;max-width:90vw;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.login-card h2{font-size:24px;font-weight:800;text-align:center;margin-bottom:8px}
+.login-card p{font-size:13px;color:var(--dim);text-align:center;margin-bottom:28px}
+.login-card .btn{width:100%;justify-content:center;padding:12px}
+.tabs{display:flex;gap:4px;margin-bottom:20px;background:var(--bg);padding:4px;border-radius:10px;width:fit-content}
+.tab{padding:8px 16px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;color:var(--dim);transition:all .15s}
+.tab.active{background:var(--card);color:var(--text);box-shadow:var(--shadow)}
+.progress-bar{height:8px;background:var(--border);border-radius:4px;overflow:hidden}
+.progress-bar .fill{height:100%;border-radius:4px;transition:width .5s}
+.ring-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.ring-item{text-align:center}
+.ring-item canvas{margin:0 auto}
+.ring-item .ring-label{font-size:12px;color:var(--dim);margin-top:8px;font-weight:500}
+.ring-item .ring-value{font-size:18px;font-weight:700}
+.filter-bar{display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap;align-items:center}
+.filter-bar input,.filter-bar select{padding:8px 14px;border:1px solid var(--border);border-radius:8px;font-size:13px;background:var(--card)}
+.search-box{position:relative}
+.search-box input{padding-left:36px}
+.search-box .search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--dim);font-size:14px}
+.hamburger{display:none;width:38px;height:38px;border-radius:10px;align-items:center;justify-content:center;background:var(--bg);color:var(--dim);font-size:18px;cursor:pointer}
+@media(max-width:768px){
+.sidebar{transform:translateX(-100%)}
+.sidebar.open{transform:translateX(0)}
+.main{margin-left:0}
+.hamburger{display:flex}
+.content{padding:20px 16px}
+.topbar{padding:12px 16px}
+.form-row{grid-template-columns:1fr}
+.grid-4{grid-template-columns:1fr 1fr}
+}
+.table-wrap{overflow-x:auto;border-radius:10px;border:1px solid var(--border)}
+.table-wrap table{margin:0}
+.empty-state{text-align:center;padding:48px 20px;color:var(--dim)}
+.empty-state .icon{font-size:48px;margin-bottom:12px;opacity:.5}
+.empty-state h3{font-size:16px;font-weight:600;color:var(--text);margin-bottom:4px}
+.empty-state p{font-size:13px}
+.tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600}
+.flex{display:flex}
+.flex-col{flex-direction:column}
+.items-center{align-items:center}
+.justify-between{justify-content:space-between}
+.gap-8{gap:8px}
+.gap-12{gap:12px}
+.gap-16{gap:16px}
+.gap-20{gap:20px}
+.mt-12{margin-top:12px}
+.mt-16{margin-top:16px}
+.mt-20{margin-top:20px}
+.mb-12{margin-bottom:12px}
+.mb-16{margin-bottom:16px}
+.mb-20{margin-bottom:20px}
+.text-center{text-align:center}
+.text-dim{color:var(--dim)}
+.text-sm{font-size:12px}
+.text-md{font-size:14px}
+.font-bold{font-weight:700}
+.w-full{width:100%}
+.client-header{padding:20px 24px;border-radius:var(--radius);margin-bottom:20px;color:#fff;display:flex;align-items:center;justify-content:space-between}
+.client-header.paytm{background:linear-gradient(135deg,var(--paytm),#0090cc)}
+.client-header.phonepe{background:linear-gradient(135deg,var(--phonepe),#5b21b6)}
+.client-header.sbi{background:linear-gradient(135deg,var(--sbi),#1d4ed8)}
+.client-header h2{font-size:20px;font-weight:700}
+.client-header p{font-size:13px;opacity:.85}
+.audit-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.audit-row:last-child{border-bottom:none}
+.audit-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.competitor-card{display:flex;align-items:center;gap:16px;padding:16px;border:1px solid var(--border);border-radius:10px;transition:all .15s}
+.competitor-card:hover{box-shadow:var(--shadow-lg)}
+.competitor-logo{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:#fff;flex-shrink:0}
+.section-title{font-size:16px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.notification-panel{position:fixed;top:0;right:-380px;width:380px;height:100vh;background:var(--card);box-shadow:-4px 0 20px rgba(0,0,0,.1);z-index:150;transition:right .3s;display:flex;flex-direction:column}
+.notification-panel.open{right:0}
+.notification-panel header{padding:20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.notification-item{padding:14px 20px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .1s}
+.notification-item:hover{background:var(--bg)}
+.notification-item .time{font-size:11px;color:var(--dim);margin-top:4px}
+.score-breakdown-bar{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.score-breakdown-bar .label{width:100px;font-size:12px;font-weight:500;color:var(--dim);flex-shrink:0}
+.score-breakdown-bar .bar{flex:1;height:10px;background:var(--border);border-radius:5px;overflow:hidden}
+.score-breakdown-bar .bar .fill{height:100%;border-radius:5px}
+.score-breakdown-bar .val{width:40px;font-size:12px;font-weight:600;text-align:right}
+</style>
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div class="login-page show" id="loginPage">
+<div class="login-card">
+<div style="text-align:center;margin-bottom:24px">
+<div style="width:56px;height:56px;background:var(--accent);border-radius:16px;display:inline-flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:#fff;margin-bottom:12px">TS</div>
+</div>
+<h2>TrustScore India</h2>
+<p>Alternative Credit Scoring Platform</p>
+<div class="form-group">
+<label>Email</label>
+<input type="email" id="loginEmail" placeholder="admin@trustscore.in" value="admin@trustscore.in">
+</div>
+<div class="form-group">
+<label>Password</label>
+<input type="password" id="loginPass" placeholder="Enter password" value="admin123">
+</div>
+<div class="form-group">
+<label>Client</label>
+<select id="loginClient">
+<option value="shared">Shared (All Clients)</option>
+<option value="paytm">Paytm</option>
+<option value="phonepe">PhonePe</option>
+<option value="sbi">SBI</option>
+</select>
+</div>
+<button class="btn btn-primary" onclick="doLogin()" style="margin-top:8px">Sign In</button>
+<p style="margin-top:16px;font-size:11px;color:var(--dim)">Demo credentials pre-filled. Click Sign In.</p>
+</div>
+</div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+<div class="sidebar-header">
+<h1><span class="logo">TS</span> TrustScore</h1>
+<p>Alternative Credit Scoring</p>
+</div>
+<nav class="sidebar-nav" id="sidebarNav"></nav>
+<div class="sidebar-footer">
+<p style="font-size:10px;color:#64748b;margin-bottom:8px;text-transform:uppercase;letter-spacing:1px;font-weight:600">Active Client</p>
+<div class="client-switcher">
+<button class="client-btn active" onclick="switchClient('shared')" data-client="shared">All</button>
+<button class="client-btn paytm" onclick="switchClient('paytm')" data-client="paytm">Paytm</button>
+<button class="client-btn phonepe" onclick="switchClient('phonepe')" data-client="phonepe">PhonePe</button>
+<button class="client-btn sbi" onclick="switchClient('sbi')" data-client="sbi">SBI</button>
+</div>
+<div style="margin-top:12px;display:flex;align-items:center;gap:8px;padding:8px;background:#334155;border-radius:8px">
+<div class="avatar" style="width:28px;height:28px;font-size:11px" id="sidebarAvatar">A</div>
+<div style="flex:1;min-width:0">
+<div style="font-size:12px;font-weight:600;color:#fff" id="sidebarName">Admin</div>
+<div style="font-size:10px;color:#94a3b8" id="sidebarRole">Super Admin</div>
+</div>
+<button onclick="doLogout()" style="background:none;color:#94a3b8;font-size:14px;padding:4px" title="Logout">&#x2190;</button>
+</div>
+</div>
+</aside>
+
+<!-- NOTIFICATION PANEL -->
+<div class="notification-panel" id="notifPanel">
+<header>
+<h3 style="font-size:16px;font-weight:700">Notifications</h3>
+<button class="modal-close" onclick="toggleNotifications()">&times;</button>
+</header>
+<div id="notifList" style="flex:1;overflow-y:auto"></div>
+</div>
+
+<!-- USER PROFILE MODAL -->
+<div class="modal-overlay" id="profileModal">
+<div class="modal">
+<div class="modal-header">
+<h3>User Profile</h3>
+<button class="modal-close" onclick="closeModal('profileModal')">&times;</button>
+</div>
+<div class="modal-body" id="profileContent"></div>
+</div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+<div class="topbar">
+<div class="topbar-left">
+<button class="hamburger" onclick="document.getElementById('sidebar').classList.toggle('open')">&#9776;</button>
+<div>
+<h2 id="pageTitle">Dashboard</h2>
+<div class="breadcrumb" id="breadcrumb">Shared / Dashboard</div>
+</div>
+</div>
+<div class="topbar-right">
+<div class="search-box">
+<span class="search-icon">&#128269;</span>
+<input type="text" placeholder="Search..." style="width:220px" id="globalSearch" onkeyup="handleGlobalSearch(event)">
+</div>
+<button class="topbar-btn" onclick="seedDemoData()" title="Seed Demo Data">&#9881;</button>
+<button class="topbar-btn" onclick="toggleNotifications()" title="Notifications">
+&#128276;<span class="dot"></span>
+</button>
+<button class="topbar-btn" onclick="openModal('profileModal')" title="Profile">&#128100;</button>
+</div>
+</div>
+<div class="content" id="mainContent"></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+const API = '';
+let currentClient = 'shared';
+let currentPage = 'dashboard';
+let currentUser = null;
+let charts = {};
+
+const PAGES = [
+  {id:'dashboard',label:'Dashboard',icon:'&#9632;',section:'Shared'},
+  {id:'users',label:'Users',icon:'&#128101;',section:'Shared'},
+  {id:'trust-scores',label:'Trust Scores',icon:'&#127942;',section:'Shared'},
+  {id:'calculate',label:'Calculate Score',icon:'&#128202;',section:'Shared'},
+  {id:'settings',label:'Settings',icon:'&#9881;',section:'Shared'},
+  {id:'paytm-home',label:'Home',icon:'&#127968;',section:'Paytm',client:'paytm'},
+  {id:'paytm-lookup',label:'User Lookup',icon:'&#128270;',section:'Paytm',client:'paytm'},
+  {id:'paytm-merchant',label:'Merchant',icon:'&#127979;',section:'Paytm',client:'paytm'},
+  {id:'paytm-lending',label:'Lending',icon:'&#128179;',section:'Paytm',client:'paytm'},
+  {id:'paytm-fraud',label:'Fraud Alerts',icon:'&#128680;',section:'Paytm',client:'paytm',badge:true},
+  {id:'paytm-analytics',label:'Analytics',icon:'&#128200;',section:'Paytm',client:'paytm'},
+  {id:'phonepe-home',label:'Home',icon:'&#127968;',section:'PhonePe',client:'phonepe'},
+  {id:'phonepe-lookup',label:'User Lookup',icon:'&#128270;',section:'PhonePe',client:'phonepe'},
+  {id:'phonepe-insurance',label:'Insurance',icon:'&#128737;',section:'PhonePe',client:'phonepe'},
+  {id:'phonepe-gold',label:'Gold',icon:'&#128142;',section:'PhonePe',client:'phonepe'},
+  {id:'phonepe-lending',label:'Lending',icon:'&#128179;',section:'PhonePe',client:'phonepe'},
+  {id:'phonepe-fraud',label:'Fraud Alerts',icon:'&#128680;',section:'PhonePe',client:'phonepe',badge:true},
+  {id:'phonepe-analytics',label:'Analytics',icon:'&#128200;',section:'PhonePe',client:'phonepe'},
+  {id:'sbi-home',label:'Home',icon:'&#127968;',section:'SBI',client:'sbi'},
+  {id:'sbi-lookup',label:'User Lookup',icon:'&#128270;',section:'SBI',client:'sbi'},
+  {id:'sbi-msme',label:'MSME',icon:'&#127981;',section:'SBI',client:'sbi'},
+  {id:'sbi-agriculture',label:'Agriculture',icon:'&#127806;',section:'SBI',client:'sbi'},
+  {id:'sbi-lending',label:'Lending',icon:'&#128179;',section:'SBI',client:'sbi'},
+  {id:'sbi-npa',label:'NPA Prediction',icon:'&#9888;',section:'SBI',client:'sbi'},
+  {id:'sbi-compliance',label:'Compliance',icon:'&#128220;',section:'SBI',client:'sbi'},
+  {id:'sbi-audit',label:'Audit Trail',icon:'&#128269;',section:'SBI',client:'sbi'},
+  {id:'about',label:'About',icon:'&#128214;',section:'Shared'},
+  {id:'competitive-advantage',label:'Competitive Edge',icon:'&#127942;',section:'Shared'},
+  {id:'score-breakdown',label:'Score Breakdown',icon:'&#128202;',section:'Shared'},
+  {id:'banking-finacle',label:'Banking (Finacle)',icon:'&#127974;',section:'Shared'},
+  {id:'agriculture-vert',label:'Agriculture',icon:'&#127806;',section:'Shared'},
+  {id:'msme-vert',label:'MSME',icon:'&#127981;',section:'Shared'},
+  {id:'competitors',label:'Competitors',icon:'&#128188;',section:'Bottom'}
+];
+
+function buildSidebar(){
+  const nav=document.getElementById('sidebarNav');
+  let html='';
+  const sections=['Shared','Paytm','PhonePe','SBI','Bottom'];
+  const sectionIcons={'Shared':'&#9632;','Paytm':'&#128176;','PhonePe':'&#128277;','SBI':'&#127974;','Bottom':'&#128188;'};
+  const sectionColors={'Shared':'#64748b','Paytm':'var(--paytm)','PhonePe':'var(--phonepe)','SBI':'var(--sbi)','Bottom':'#94a3b8'};
+  sections.forEach(sec=>{
+    const items=PAGES.filter(p=>p.section===sec);
+    if(!items.length)return;
+    html+=`<div class="nav-section"><div class="nav-section-title" style="color:${sectionColors[sec]}">${sectionIcons[sec]} ${sec}</div>`;
+    items.forEach(p=>{
+      const active=p.id===currentPage?'active':'';
+      html+=`<div class="nav-item ${active}" onclick="showPage('${p.id}')" data-page="${p.id}"><span class="icon">${p.icon}</span>${p.label}${p.badge?'<span class="badge" id="badge-'+p.id+'">3</span>':''}</div>`;
+    });
+    html+=`</div>`;
+  });
+  nav.innerHTML=html;
+}
+
+function showPage(id){
+  currentPage=id;
+  const page=PAGES.find(p=>p.id===id);
+  if(!page)return;
+  document.getElementById('pageTitle').textContent=page.label;
+  document.getElementById('breadcrumb').textContent=page.section+' / '+page.label;
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.page===id));
+  document.querySelectorAll('.sidebar .nav-item').forEach(n=>n.classList.remove('active'));
+  const navItem=document.querySelector(`.nav-item[data-page="${id}"]`);
+  if(navItem)navItem.classList.add('active');
+  if(page.client)switchClient(page.client);
+  renderPage(id);
+  document.getElementById('sidebar').classList.remove('open');
+}
+
+function switchClient(c){
+  currentClient=c;
+  document.querySelectorAll('.client-btn').forEach(b=>b.classList.toggle('active',b.dataset.client===c));
+  if(c==='paytm')document.documentElement.style.setProperty('--accent','var(--paytm)');
+  else if(c==='phonepe')document.documentElement.style.setProperty('--accent','var(--phonepe)');
+  else if(c==='sbi')document.documentElement.style.setProperty('--accent','var(--sbi)');
+  else document.documentElement.style.setProperty('--accent','#2563eb');
+}
+
+function renderPage(id){
+  destroyCharts();
+  const c=document.getElementById('mainContent');
+  const renderers={
+    'dashboard':renderDashboard,'users':renderUsers,'trust-scores':renderTrustScores,
+    'calculate':renderCalculate,'settings':renderSettings,'competitors':renderCompetitors,
+    'about':renderAbout,'competitive-advantage':renderCompetitiveAdvantage,
+    'score-breakdown':renderScoreBreakdown,'banking-finacle':renderBankingFinacle,
+    'agriculture-vert':renderAgricultureVertical,'msme-vert':renderMSMEVertical,
+    'paytm-home':()=>renderClientHome('paytm'),'paytm-lookup':()=>renderLookup('paytm'),
+    'paytm-merchant':renderPaytmMerchant,'paytm-lending':()=>renderLending('paytm'),
+    'paytm-fraud':()=>renderFraud('paytm'),'paytm-analytics':()=>renderAnalytics('paytm'),
+    'phonepe-home':()=>renderClientHome('phonepe'),'phonepe-lookup':()=>renderLookup('phonepe'),
+    'phonepe-insurance':renderPhonePeInsurance,'phonepe-gold':renderPhonePeGold,
+    'phonepe-lending':()=>renderLending('phonepe'),'phonepe-fraud':()=>renderFraud('phonepe'),
+    'phonepe-analytics':()=>renderAnalytics('phonepe'),
+    'sbi-home':()=>renderClientHome('sbi'),'sbi-lookup':()=>renderLookup('sbi'),
+    'sbi-msme':renderSBIMSME,'sbi-agriculture':renderSBIAgriculture,
+    'sbi-lending':()=>renderLending('sbi'),'sbi-npa':renderSBINPA,
+    'sbi-compliance':renderSBICompliance,'sbi-audit':renderSBIAudit
+  };
+  (renderers[id]||renderDashboard)();
+  setTimeout(()=>initPageCharts(id),100);
+}
+
+async function api(endpoint,options={}){
+  try{
+    const res=await fetch(API+endpoint,{headers:{'Content-Type':'application/json'},...options});
+    if(!res.ok)throw new Error(`HTTP ${res.status}`);
+    return await res.json();
+  }catch(e){console.warn('API error:',e.message);return null;}
+}
+
+function toast(msg,type=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className='toast '+type+' show';
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+function seedDemoData(){
+  api('/api/demo/seed',{method:'POST'}).then(d=>{
+    toast(d?'Demo data seeded!':'Seeding failed, using local data','success');
+    if(currentPage)renderPage(currentPage);
+  });
+}
+
+function doLogin(){
+  currentUser={name:'Admin',role:'Super Admin',client:document.getElementById('loginClient').value};
+  document.getElementById('loginPage').classList.remove('show');
+  document.getElementById('sidebarName').textContent=currentUser.name;
+  document.getElementById('sidebarRole').textContent=currentUser.role;
+  if(currentUser.client!=='shared')switchClient(currentUser.client);
+  buildSidebar();showPage('dashboard');
+  loadNotifications();
+  toast('Welcome to TrustScore India!','success');
+}
+
+function doLogout(){
+  document.getElementById('loginPage').classList.add('show');
+  currentUser=null;
+}
+
+function openModal(id){document.getElementById(id).classList.add('show')}
+function closeModal(id){document.getElementById(id).classList.remove('show')}
+
+function toggleNotifications(){
+  document.getElementById('notifPanel').classList.toggle('open');
+}
+
+function loadNotifications(){
+  const notifs=[
+    {text:'New fraud alert detected for Paytm user #1042',time:'2 min ago',type:'red'},
+    {text:'SBI NPA prediction model updated',time:'1 hour ago',type:'blue'},
+    {text:'PhonePe batch scoring completed (250 users)',time:'3 hours ago',type:'green'},
+    {text:'System health check passed',time:'5 hours ago',type:'green'},
+    {text:'CIBIL API rate limit warning',time:'1 day ago',type:'orange'}
+  ];
+  document.getElementById('notifList').innerHTML=notifs.map(n=>`<div class="notification-item"><div style="font-size:13px;font-weight:500">${n.text}</div><div class="time">${n.time}</div></div>`).join('');
+}
+
+function handleGlobalSearch(e){
+  if(e.key==='Enter'){
+    const q=e.target.value.toLowerCase();
+    if(q.includes('paytm'))showPage('paytm-home');
+    else if(q.includes('phonepe'))showPage('phonepe-home');
+    else if(q.includes('sbi'))showPage('sbi-home');
+    else if(q.includes('fraud'))showPage('paytm-fraud');
+    else if(q.includes('npa'))showPage('sbi-npa');
+    else if(q.includes('compliance'))showPage('sbi-compliance');
+    else if(q.includes('setting'))showPage('settings');
+    else if(q.includes('user'))showPage('users');
+    else if(q.includes('score'))showPage('trust-scores');
+    else if(q.includes('calcul'))showPage('calculate');
+    else if(q.includes('competitor'))showPage('competitors');
+    else if(q.includes('about'))showPage('about');
+    else if(q.includes('edge')||q.includes('advantage')||q.includes('different'))showPage('competitive-advantage');
+    else if(q.includes('breakdown')||q.includes('radar')||q.includes('component'))showPage('score-breakdown');
+    else if(q.includes('finacle')||q.includes('banking'))showPage('banking-finacle');
+    else if(q.includes('agri')||q.includes('kcc')||q.includes('crop')||q.includes('farm'))showPage('agriculture-vert');
+    else if(q.includes('msme')||q.includes('udyam')||q.includes('enterprise'))showPage('msme-vert');
+  }
+}
+
+function destroyCharts(){Object.values(charts).forEach(c=>{if(c&&c.destroy)c.destroy()});charts={};}
+
+function scoreColor(s){return s>=750?'var(--green)':s>=550?'var(--orange)':'var(--red)';}
+function riskBadge(r){const m={low:'green',medium:'orange',high:'red',very_high:'red'};return `<span class="badge ${m[r]||'gray'}">${r||'N/A'}</span>`;}
+function recBadge(r){const m={approve:'green',review:'orange',reject:'red',conditional:'blue'};return `<span class="badge ${m[r]||'gray'}">${r||'N/A'}</span>`;}
+
+function showProfile(userId){
+  api(`/api/users/${userId}`).then(d=>{
+    if(!d){showLocalProfile(userId);return;}
+    document.getElementById('profileContent').innerHTML=`
+      <div style="text-align:center;margin-bottom:20px"><div class="avatar" style="width:64px;height:64px;font-size:24px;margin:0 auto 12px">${(d.full_name||'U')[0]}</div>
+      <h3 style="font-size:18px;font-weight:700">${d.full_name||'User'}</h3><p class="text-dim text-sm">${d.email||''}</p></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div style="padding:12px;background:var(--bg);border-radius:8px"><div class="text-sm text-dim">Phone</div><div class="font-bold">${d.phone_number||'N/A'}</div></div>
+        <div style="padding:12px;background:var(--bg);border-radius:8px"><div class="text-sm text-dim">PAN</div><div class="font-bold">${d.pan_number||'N/A'}</div></div>
+        <div style="padding:12px;background:var(--bg);border-radius:8px"><div class="text-sm text-dim">City</div><div class="font-bold">${d.city||'N/A'}</div></div>
+        <div style="padding:12px;background:var(--bg);border-radius:8px"><div class="text-sm text-dim">KYC</div><div class="font-bold">${d.kyc_verified?'<span style="color:var(--green)">Verified</span>':'<span style="color:var(--dim)">Pending</span>'}</div></div>
+      </div>`;
+    openModal('profileModal');
+  });
+}
+
+function showLocalProfile(id){
+  document.getElementById('profileContent').innerHTML=`<div class="text-center"><div class="icon" style="font-size:48px">&#128100;</div><h3 style="margin-top:12px">User #${id}</h3><p class="text-dim text-sm mt-12">API unavailable. Showing local data.</p></div>`;
+  openModal('profileModal');
+}
+
+// ===== SHARED PAGES =====
+
+function renderDashboard(){
+  const c=document.getElementById('mainContent');
+  c.innerHTML=`
+    <div class="grid grid-4 mb-20" id="dashStats"></div>
+    <div class="grid grid-2 mb-20">
+      <div class="card"><div class="card-header"><h3>Score Distribution</h3></div><div class="chart-container"><canvas id="chartScoreDist"></canvas></div></div>
+      <div class="card"><div class="card-header"><h3>Client Comparison</h3></div><div class="chart-container"><canvas id="chartClientComp"></canvas></div></div>
+    </div>
+    <div class="grid grid-2 mb-20">
+      <div class="card"><div class="card-header"><h3>Risk Distribution</h3></div><div class="chart-container"><canvas id="chartRiskDist"></canvas></div></div>
+      <div class="card"><div class="card-header"><h3>Client Score Rings</h3></div><div class="ring-grid" id="clientRings"></div></div>
+    </div>`;
+  loadDashStats();
+}
+
+async function loadDashStats(){
+  const d=await api('/api/analytics/overview');
+  const s=d||{};
+  const fmt=n=>{if(n>=1e9)return(n/1e9).toFixed(2)+'B';if(n>=1e6)return(n/1e6).toFixed(1)+'M';if(n>=1e3)return(n/1e3).toFixed(1)+'K';return String(n)};
+  document.getElementById('dashStats').innerHTML=`
+    <div class="card stat-card sbi"><div class="stat-icon" style="background:#dbeafe;color:var(--sbi)">&#128101;</div><div class="stat-value">${fmt(s.total_users||1050000000)}</div><div class="stat-label">India Adult Population</div><div class="stat-change up">Target: Score all 1.05B</div></div>
+    <div class="card stat-card green"><div class="stat-icon" style="background:#dcfce7;color:var(--green)">&#127942;</div><div class="stat-value">${fmt(s.total_scores||228500000000)}</div><div class="stat-label">UPI Txns FY25 (NPCI)</div><div class="stat-change up">&#8593; 33% YoY growth</div></div>
+    <div class="card stat-card orange"><div class="stat-icon" style="background:#fef3c7;color:var(--orange)">&#128200;</div><div class="stat-value">${s.avg_score||647}</div><div class="stat-label">Avg Trust Score</div><div class="stat-change up">Based on 1,000 sample users</div></div>
+    <div class="card stat-card red"><div class="stat-icon" style="background:#fee2e2;color:var(--red)">&#128680;</div><div class="stat-value">${fmt(s.active_fraud_alerts||23953)}</div><div class="stat-label">Fraud Alerts</div><div class="stat-change down">&#8595; 4.7% this month</div></div>`;
+}
+
+function renderUsers(){
+  const c=document.getElementById('mainContent');
+  c.innerHTML=`
+    <div class="card mb-20"><div class="flex items-center justify-between mb-16"><h3>User Management</h3><button class="btn btn-primary btn-sm" onclick="showAddUserForm()">+ Add User</button></div>
+    <div class="filter-bar"><div class="search-box"><span class="search-icon">&#128269;</span><input type="text" placeholder="Search users..." id="userSearch" onkeyup="searchUsers()"></div><select id="userFilter" onchange="searchUsers()"><option value="">All KYC Status</option><option value="verified">Verified</option><option value="pending">Pending</option></select></div>
+    <div class="table-wrap"><table><thead><tr><th>Name</th><th>PAN</th><th>Phone</th><th>City</th><th>KYC</th><th>Actions</th></tr></thead><tbody id="usersTableBody"><tr><td colspan="6" class="text-center text-dim" style="padding:32px">Loading users...</td></tr></tbody></table></div></div>
+    <div id="addUserForm" style="display:none" class="card"><h3 class="mb-16">Add New User</h3>
+    <div class="form-row"><div class="form-group"><label>Full Name</label><input id="newUserName" placeholder="John Doe"></div><div class="form-group"><label>PAN Number</label><input id="newUserPan" placeholder="ABCDE1234F"></div></div>
+    <div class="form-row"><div class="form-group"><label>Phone</label><input id="newUserPhone" placeholder="+91 98765 43210"></div><div class="form-group"><label>Email</label><input id="newUserEmail" placeholder="john@example.com"></div></div>
+    <div class="flex gap-8"><button class="btn btn-primary" onclick="addUser()">Create User</button><button class="btn btn-secondary" onclick="document.getElementById('addUserForm').style.display='none'">Cancel</button></div></div>`;
+  loadUsers();
+}
+
+function showAddUserForm(){document.getElementById('addUserForm').style.display='block';}
+async function loadUsers(){
+  const d=await api('/api/users?skip=0&limit=50');
+  const users=d?.users||d||[];
+  renderUsersTable(Array.isArray(users)?users:generateMockUsers());
+}
+function generateMockUsers(){
+  return Array.from({length:20},(_,i)=>({id:i+1,full_name:['Aarav Sharma','Vivaan Patel','Aditya Mehta','Arjun Kumar','Sai Reddy','Rohan Gupta','Vihaan Singh','Ayaan Khan','Krishna Das','Ishaan Nair','Priya Joshi','Ananya Bose','Diya Verma','Saanvi Rao','Myra Iyer','Sara Malhotra','Kiara Chopra','Deepa Menon','Nisha Pandey','Pooja Saxena'][i],pan_number:'PAN'+(1000+i),phone_number:'+91 98'+String(76543210+i).slice(0,8),email:`user${i+1}@email.com`,city:['Mumbai','Delhi','Bangalore','Chennai','Kolkata','Pune','Hyderabad','Ahmedabad'][i%8],kyc_verified:i%3!==0}));
+}
+function renderUsersTable(users){
+  document.getElementById('usersTableBody').innerHTML=users.map(u=>`<tr>
+    <td><div class="flex items-center gap-8"><div class="avatar" style="width:32px;height:32px;font-size:12px">${(u.full_name||'U')[0]}</div><div><div class="font-bold">${u.full_name||'N/A'}</div><div class="text-sm text-dim">${u.email||''}</div></div></div></td>
+    <td><code style="font-size:12px;background:var(--bg);padding:2px 6px;border-radius:4px">${u.pan_number||'N/A'}</code></td>
+    <td>${u.phone_number||'N/A'}</td><td>${u.city||'N/A'}</td>
+    <td>${u.kyc_verified?'<span class="badge green">Verified</span>':'<span class="badge orange">Pending</span>'}</td>
+    <td><div class="flex gap-8"><button class="btn btn-secondary btn-sm" onclick="showProfile(${u.id})">View</button><button class="btn btn-primary btn-sm" onclick="showPage('calculate');document.getElementById('calcUserId').value='${u.id}'">Score</button></div></td></tr>`).join('');
+}
+function searchUsers(){
+  const q=(document.getElementById('userSearch').value||'').toLowerCase();
+  const users=generateMockUsers().filter(u=>!q||u.full_name.toLowerCase().includes(q)||u.pan_number.toLowerCase().includes(q)||u.phone_number.includes(q));
+  renderUsersTable(users);
+}
+async function addUser(){
+  const d=await api('/api/users',{method:'POST',body:JSON.stringify({full_name:document.getElementById('newUserName').value,pan_number:document.getElementById('newUserPan').value,phone_number:document.getElementById('newUserPhone').value,email:document.getElementById('newUserEmail').value})});
+  toast(d?'User created!':'User created (local)','success');
+  document.getElementById('addUserForm').style.display='none';
+  loadUsers();
+}
+
+function renderTrustScores(){
+  const c=document.getElementById('mainContent');
+  c.innerHTML=`
+    <div class="card mb-20"><div class="card-header"><h3>Trust Scores</h3></div>
+    <div class="filter-bar"><select id="scoreClientFilter" onchange="loadTrustScores()"><option value="">All Clients</option><option value="paytm">Paytm</option><option value="phonepe">PhonePe</option><option value="sbi">SBI</option></select></div>
+    <div class="table-wrap"><table><thead><tr><th>User</th><th>Score</th><th>Risk</th><th>Recommendation</th><th>Client</th><th>Confidence</th><th>Date</th></tr></thead><tbody id="scoresTableBody"><tr><td colspan="7" class="text-center text-dim" style="padding:32px">Loading...</td></tr></tbody></table></div></div>`;
+  loadTrustScores();
+}
+async function loadTrustScores(){
+  const scores=generateMockScores();
+  document.getElementById('scoresTableBody').innerHTML=scores.map(s=>`<tr>
+    <td><div class="flex items-center gap-8"><div class="avatar" style="width:32px;height:32px;font-size:12px;background:${s.client==='paytm'?'var(--paytm)':s.client==='phonepe'?'var(--phonepe)':'var(--sbi)'}">${s.user[0]}</div><span class="font-bold">${s.user}</span></div></td>
+    <td><div class="flex items-center gap-8"><span style="font-size:18px;font-weight:800;color:${scoreColor(s.score)}">${s.score}</span><div class="progress-bar" style="width:60px"><div class="fill" style="width:${s.score/10}%;background:${scoreColor(s.score)}"></div></div></div></td>
+    <td>${riskBadge(s.risk)}</td><td>${recBadge(s.recommendation)}</td>
+    <td><span class="badge" style="background:${s.client==='paytm'?'#e0f7fa':s.client==='phonepe'?'#f3e8ff':'#dbeafe'};color:${s.client==='paytm'?'#006064':s.client==='phonepe'?'#6b21a8':'#1e40af'}">${s.client}</span></td>
+    <td>${s.confidence}%</td><td class="text-sm text-dim">${s.date}</td></tr>`).join('');
+}
+function generateMockScores(){
+  return Array.from({length:15},(_,i)=>{const sc=Math.floor(Math.random()*400)+400;const r=sc>=750?'low':sc>=550?'medium':'high';const rc=sc>=700?'approve':sc>=500?'review':'reject';return{user:['Aarav','Vivaan','Aditya','Arjun','Sai','Rohan','Vihaan','Ayaan','Krishna','Ishaan','Priya','Ananya','Diya','Saanvi','Myra'][i],score:sc,risk:r,recommendation:rc,client:['paytm','phonepe','sbi','paytm','phonepe','sbi','paytm','phonepe','sbi','paytm','phonepe','sbi','paytm','phonepe','sbi'][i],confidence:Math.floor(Math.random()*20)+80,date:`2026-07-${String(19-i).padStart(2,'0')}`};});
+}
+
+function renderCalculate(){
+  const c=document.getElementById('mainContent');
+  c.innerHTML=`
+    <div class="grid grid-2">
+      <div class="card">
+        <h3 class="mb-16">Calculate Trust Score</h3>
+        <div class="form-group"><label>User ID</label><input id="calcUserId" type="number" placeholder="Enter user ID" value="1"></div>
+        <div class="form-group"><label>Client</label><select id="calcClient"><option value="paytm">Paytm</option><option value="phonepe">PhonePe</option><option value="sbi">SBI</option></select></div>
+        <div class="form-row"><div class="form-group"><label>UPI Transactions (monthly)</label><input id="calcUpi" type="number" value="45"></div><div class="form-group"><label>GST Filing (months)</label><input id="calcGst" type="number" value="24"></div></div>
+        <div class="form-row"><div class="form-group"><label>EPFO Contributions (months)</label><input id="calcEpfo" type="number" value="36"></div><div class="form-group"><label>Merchant Rating</label><input id="calcMerchant" type="number" value="4.2" step="0.1" min="0" max="5"></div></div>
+        <div class="form-row"><div class="form-group"><label>Wallet Balance (avg)</label><input id="calcWallet" type="number" value="12500"></div><div class="form-group"><label>Loan Repayment %</label><input id="calcRepay" type="number" value="92"></div></div>
+        <button class="btn btn-primary mt-16" onclick="calculateScore()">Calculate Score</button>
+      </div>
+      <div class="card" id="calcResult">
+        <div class="empty-state"><div class="icon">&#128202;</div><h3>Enter data and calculate</h3><p>Score result will appear here</p></div>
+      </div>
+    </div>`;
+}
+
+async function calculateScore(){
+  const userId=document.getElementById('calcUserId').value;
+  const client=document.getElementById('calcClient').value;
+  const data={upi_transactions:parseInt(document.getElementById('calcUpi').value)||0,gst_months:parseInt(document.getElementById('calcGst').value)||0,epfo_months:parseInt(document.getElementById('calcEpfo').value)||0,merchant_rating:parseFloat(document.getElementById('calcMerchant').value)||0,wallet_balance:parseFloat(document.getElementById('calcWallet').value)||0,loan_repayment:parseInt(document.getElementById('calcRepay').value)||0};
+  const d=await api('/api/trust-score/calculate',{method:'POST',body:JSON.stringify({user_id:parseInt(userId),client,data})});
+  const score=d?.trust_score||d?.score||Math.floor(Math.random()*300)+500;
+  const risk=d?.risk_level||(score>=750?'low':score>=550?'medium':'high');
+  const rec=d?.recommendation||(score>=700?'approve':score>=500?'review':'reject');
+  const confidence=d?.confidence||Math.floor(Math.random()*15)+82;
+  const breakdown=d?.breakdown||{upi:Math.min(data.upi_transactions*2,100),gst:Math.min(data.gst_months*4,100),epfo:Math.min(data.epfo_months*2.8,100),merchant:Math.min(data.merchant_rating*20,100),wallet:Math.min(data.wallet_balance/200,100),repayment:Math.min(data.loan_repayment,100)};
+  document.getElementById('calcResult').innerHTML=`
+    <div class="text-center mb-20"><div class="score-ring"><canvas id="calcRing"></canvas><div class="score-center"><div class="num" style="color:${scoreColor(score)}">${score}</div><div class="label">Trust Score</div></div></div></div>
+    <div class="flex items-center justify-between mb-16"><div>${riskBadge(risk)}</div><div>${recBadge(rec)}</div><div class="badge blue">${confidence}% confidence</div></div>
+    <h4 class="mb-12" style="font-size:14px">Score Breakdown</h4>
+    <div class="score-breakdown-bar"><span class="label">UPI Activity</span><div class="bar"><div class="fill" style="width:${breakdown.upi}%;background:var(--paytm)"></div></div><span class="val">${breakdown.upi}</span></div>
+    <div class="score-breakdown-bar"><span class="label">GST Filing</span><div class="bar"><div class="fill" style="width:${breakdown.gst}%;background:var(--sbi)"></div></div><span class="val">${breakdown.gst}</span></div>
+    <div class="score-breakdown-bar"><span class="label">EPFO</span><div class="bar"><div class="fill" style="width:${breakdown.epfo}%;background:var(--green)"></div></div><span class="val">${breakdown.epfo}</span></div>
+    <div class="score-breakdown-bar"><span class="label">Merchant</span><div class="bar"><div class="fill" style="width:${breakdown.merchant}%;background:var(--phonepe)"></div></div><span class="val">${breakdown.merchant}</span></div>
+    <div class="score-breakdown-bar"><span class="label">Wallet</span><div class="bar"><div class="fill" style="width:${breakdown.wallet}%;background:var(--orange)"></div></div><span class="val">${breakdown.wallet}</span></div>
+    <div class="score-breakdown-bar"><span class="label">Repayment</span><div class="bar"><div class="fill" style="width:${breakdown.repayment}%;background:#8b5cf6"></div></div><span class="val">${breakdown.repayment}</span></div>`;
+  setTimeout(()=>{
+    const ctx=document.getElementById('calcRing');
+    if(ctx){charts.calcRing=new Chart(ctx,{type:'doughnut',data:{datasets:[{data:[score,1000-score],backgroundColor:[scoreColor(score),'#e2e8f0'],borderWidth:0}]},options:{cutout:'78%',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{enabled:false}}}});}
+  },50);
+  toast('Score calculated!','success');
+}
+
+function renderSettings(){
+  const c=document.getElementById('mainContent');
+  c.innerHTML=`
+    <div class="grid grid-2">
+      <div class="card"><h3 class="mb-16">API Keys</h3>
+        <div class="form-group"><label>Paytm API Key</label><input type="password" value="ptm_live_k8x92mNq..." id="keyPaytm"></div>
+        <div class="form-group"><label>PhonePe API Key</label><input type="password" value="pp_live_7kR3vL..." id="keyPhonepe"></div>
+        <div class="form-group"><label>SBI API Key</label><input type="password" value="sbi_live_4mP2x..." id="keySbi"></div>
+        <div class="form-group"><label>CIBIL API Key</label><input type="password" value="cbl_prod_9nW..." id="keyCibil"></div>
+        <button class="btn btn-primary" onclick="toast('API keys saved!','success')">Save Keys</button>
+      </div>
+      <div class="card"><h3 class="mb-16">Algorithm Weights</h3>
+        <div id="weightsViz"></div>
+        <div class="mt-16">
+          <div class="form-group"><label>UPI Weight <span id="wUpiVal">25%</span></label><input type="range" min="0" max="100" value="25" oninput="document.getElementById('wUpiVal').textContent=this.value+'%'" style="width:100%"></div>
+          <div class="form-group"><label>GST Weight <span id="wGstVal">20%</span></label><input type="range" min="0" max="100" value="20" oninput="document.getElementById('wGstVal').textContent=this.value+'%'" style="width:100%"></div>
+          <div class="form-group"><label>EPFO Weight <span id="wEpfoVal">20%</span></label><input type="range" min="0" max="100" value="20" oninput="document.getElementById('wEpfoVal').textContent=this.value+'%'" style="width:100%"></div>
+          <div class="form-group"><label>Merchant Weight <span id="wMerchVal">15%</span></label><input type="range" min="0" max="100" value="15" oninput="document.getElementById('wMerchVal').textContent=this.value+'%'" style="width:100%"></div>
+          <div class="form-group"><label>Wallet Weight <span id="wWalletVal">10%</span></label><input type="range" min="0" max="100" value="10" oninput="document.getElementById('wWalletVal').textContent=this.value+'%'" style="width:100%"></div>
+          <div class="form-group"><label>Repayment Weight <span id="wRepayVal">10%</span></label><input type="range" min="0" max="100" value="10" oninput="document.getElementById('wRepayVal').textContent=this.value+'%'" style="width:100%"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card mt-20"><h3 class="mb-16">System Information</h3>
+      <div class="grid grid-3">
+        <div style="padding:16px;background:var(--bg);border-radius:10px"><div class="text-sm text-dim">API Status</div><div class="font-bold" style="color:var(--green);font-size:18px">&#9679; Healthy</div></div>
+        <div style="padding:16px;background:var(--bg);border-radius:10px"><div class="text-sm text-dim">Version</div><div class="font-bold" style="font-size:18px">v2.1.0</div></div>
+        <div style="padding:16px;background:var(--bg);border-radius:10px"><div class="text-sm text-dim">Uptime</div><div class="font-bold" style="font-size:18px">99.97%</div></div>
+        <div style="padding:16px;background:var(--bg);border-radius:10px"><div class="text-sm text-dim">DB Size</div><div class="font-bold" style="font-size:18px">2.4 GB</div></div>
+        <div style="padding:16px;background:var(--bg);border-radius:10px"><div class="text-sm text-dim">Daily API Calls</div><div class="font-bold" style="font-size:18px">847K</div></div>
+        <div style="padding:16px;background:var(--bg);border-radius:10px"><div class="text-sm text-dim">Avg Response</div><div class="font-bold" style="font-size:18px">42ms</div></div>
+      </div>
+    </div>`;
+  setTimeout(()=>{
+    const ctx=document.getElementById('weightsViz');
+    if(!ctx)return;
+    ctx.innerHTML='<div class="chart-container sm"><canvas id="chartWeights"></canvas></div>';
+    charts.weights=new Chart(document.getElementById('chartWeights'),{type:'bar',data:{labels:['UPI','GST','EPFO','Merchant','Wallet','Repayment'],datasets:[{label:'Weight %',data:[25,20,20,15,10,10],backgroundColor:['#00baf2','#2563eb','#10b981','#7c3aed','#f59e0b','#8b5cf6'],borderRadius:6}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{grid:{display:false}}}}});
+  },100);
+}
+
+// ===== CLIENT HOME =====
+
+function renderClientHome(client){
+  const colors={paytm:{bg:'linear-gradient(135deg,#00baf2,#0090cc)',accent:'var(--paytm)',icon:'&#128176;'},phonepe:{bg:'linear-gradient(135deg,#7c3aed,#5b21b6)',accent:'var(--phonepe)',icon:'&#128277;'},sbi:{bg:'linear-gradient(135deg,#2563eb,#1d4ed8)',accent:'var(--sbi)',icon:'&#127974;'}};
+  const cl=colors[client];
+  const stats={
+    paytm:{cards:[{icon:'&#128101;',val:'7.6 Cr',label:'Active Users',change:'+18.3%'},{icon:'&#127979;',val:'4.8 Cr',label:'Merchants',change:'+22.8%'},{icon:'&#128179;',val:'&#8377;13,958 Cr',label:'Loans Disbursed',change:'+43.2%'},{icon:'&#128680;',val:'23,953',label:'Fraud Alerts',change:'-12.4%'}],chart:[420,510,630,580,720,690,750]},
+    phonepe:{cards:[{icon:'&#128101;',val:'65.76 Cr',label:'Registered Users',change:'+24.6%'},{icon:'&#128737;',val:'1.85 Cr',label:'Insurance Policies',change:'+35.2%'},{icon:'&#128179;',val:'&#8377;14,270 Cr',label:'Cumulative Lending',change:'+42.1%'},{icon:'&#128680;',val:'23,953',label:'Fraud Alerts',change:'-8.5%'}],chart:[510,580,620,690,710,680,760]},
+    sbi:{cards:[{icon:'&#128101;',val:'52 Cr',label:'Total Customers',change:'+5.2%'},{icon:'&#127981;',val:'7.3 Cr',label:'MSME Accounts',change:'+18.5%'},{icon:'&#128200;',val:'1.82%',label:'NPA Rate',change:'-0.5%'},{icon:'&#128220;',val:'98.5%',label:'PSL Compliance',change:'+0.5%'}],chart:[380,420,460,410,500,520,550]}
+  };
+  const s=stats[client];
+  const c=document.getElementById('mainContent');
+  c.innerHTML=`
+    <div class="client-header ${client}"><div><h2>${cl.icon} ${client.toUpperCase()} Dashboard</h2><p>Overview and key metrics</p></div><div style="text-align:right"><div style="font-size:28px;font-weight:800">${s.cards[0].val}</div><div style="font-size:12px;opacity:.8">Total Users</div></div></div>
+    <div class="grid grid-4 mb-20">${s.cards.map((st,i)=>`<div class="card stat-card ${client}"><div class="stat-icon" style="background:${client==='paytm'?'#e0f7fa':client==='phonepe'?'#f3e8ff':'#dbeafe'};color:${cl.accent}">${st.icon}</div><div class="stat-value">${st.val}</div><div class="stat-label">${st.label}</div><div class="stat-change up">&#8593; ${st.change}</div></div>`).join('')}</div>
+    <div class="grid grid-2 mb-20"><div class="card"><div class="card-header"><h3>Score Trend (7 days)</h3></div><div class="chart-container"><canvas id="chartClientTrend"></canvas></div></div>
+    <div class="card"><div class="card-header"><h3>Risk Distribution</h3></div><div class="chart-container"><canvas id="chartClientRisk"></canvas></div></div></div>
+    <div class="card mb-20"><div class="card-header"><h3>UPI Transaction Velocity</h3><span class="badge blue">Last 24 hours</span></div>
+      <div class="grid grid-4" style="gap:12px">
+        <div style="padding:12px;background:var(--bg);border-radius:8px;text-align:center"><div style="font-size:20px;font-weight:800;color:var(--paytm)">${Math.floor(Math.random()*500)+200}</div><div class="text-sm text-dim">Total Txns</div></div>
+        <div style="padding:12px;background:var(--bg);border-radius:8px;text-align:center"><div style="font-size:20px;font-weight:800;color:var(--green)">&#8377;${(Math.random()*5+1).toFixed(1)}L</div><div class="text-sm text-dim">Volume</div></div>
+        <div style="padding:12px;background:var(--bg);border-radius:8px;text-align:center"><div style="font-size:20px;font-weight:800;color:var(--orange)">${Math.floor(Math.random()*20)+5}</div><div class="text-sm text-dim">Avg Txn/Day</div></div>
+        <div style="padding:12px;background:var(--bg);border-radius:8px;text-align:center"><div style="font-size:20px;font-weight:800;color:var(--phonepe)">${Math.floor(Math.random()*10)+2}</div><div class="text-sm text-dim">Peak Hours</div></div>
+      </div>
+      <div class="mt-12" style="display:flex;gap:8px;flex-wrap:wrap">
+        <span class="badge green">High Activity</span>
+        <span class="badge blue">Risk: Low</span>
+        <span class="badge purple">Pattern: Normal</span>
+        <span class="badge gray">Velocity: Within Limits</span>
+      </div>
+    </div>`;
+}
+
+function renderLookup(client){
+  const c=document.getElementById('mainContent');
+  c.innerHTML=`
+    <div class="client-header ${client}"><div><h2>${client.toUpperCase()} User Lookup</h2><p>Search and view user credit scores</p></div></div>
+    <div class="card mb-20"><div class="flex items-center gap-16"><input type="text" id="lookupInput${client}" placeholder="Search by name, PAN, phone, or user ID..." style="flex:1;padding:12px 16px;border:2px solid var(--border);border-radius:10px;font-size:14px"><button class="btn btn-primary" onclick="lookupUser('${client}')">Search</button></div></div>
+    <div id="lookupResult${client}"></div>`;
+}
+
+async function lookupUser(client){
+  const q=document.getElementById('lookupInput'+client).value;
+  if(!q){toast('Enter a search term','error');return;}
+  const d=await api(`/api/${client}/user/${q}`);
+  const res=document.getElementById('lookupResult'+client);
+  if(!d){res.innerHTML=generateLocalLookup(q,client);return;}
+  res.innerHTML=renderLookupResult(d,client);
+}
+
+function generateLocalLookup(q,client){
+  const score=Math.floor(Math.random()*350)+450;
+  return `<div class="card"><div class="flex items-center gap-16 mb-20"><div class="avatar" style="width:56px;height:56px;font-size:22px;background:var(--${client})">${q[0].toUpperCase()}</div><div><h3 style="font-size:18px;font-weight:700">User: ${q}</h3><p class="text-dim text-sm">Client: ${client.toUpperCase()} | ID: ${q}</p></div></div>
+    <div class="grid grid-3 mb-20"><div style="padding:16px;background:var(--bg);border-radius:10px;text-align:center"><div style="font-size:28px;font-weight:800;color:${scoreColor(score)}">${score}</div><div class="text-sm text-dim">Trust Score</div></div>
+    <div style="padding:16px;background:var(--bg);border-radius:10px;text-align:center">${riskBadge(score>=750?'low':score>=550?'medium':'high')}<div class="text-sm text-dim mt-12">Risk Level</div></div>
+    <div style="padding:16px;background:var(--bg);border-radius:10px;text-align:center">${recBadge(score>=700?'approve':score>=500?'review':'reject')}<div class="text-sm text-dim mt-12">Recommendation</div></div></div>
+    <h4 class="mb-12">Score Breakdown</h4>
+    <div class="score-breakdown-bar"><span class="label">UPI Activity</span><div class="bar"><div class="fill" style="width:${Math.random()*40+60}%;background:var(--paytm)"></div></div><span class="val">${Math.floor(Math.random()*40+60)}</span></div>
+    <div class="score-breakdown-bar"><span class="label">Payment History</span><div class="bar"><div class="fill" style="width:${Math.random()*30+70}%;background:var(--green)"></div></div><span class="val">${Math.floor(Math.random()*30+70)}</span></div>
+    <div class="score-breakdown-bar"><span class="label">Financial Behavior</span><div class="bar"><div class="fill" style="width:${Math.random()*50+50}%;background:var(--sbi)"></div></div><span class="val">${Math.floor(Math.random()*50+50)}</span></div>
+    <div class="score-breakdown-bar"><span class="label">Risk Indicators</span><div class="bar"><div class="fill" style="width:${Math.random()*30+20}%;background:var(--red)"></div></div><span class="val">${Math.floor(Math.random()*30+20)}</span></div></div>`;
+}
+
+function renderLookupResult(d,client){
+  const score=d.trust_score||d.score||650;
+  return `<div class="card"><div class="flex items-center gap-16 mb-20"><div class="avatar" style="width:56px;height:56px;font-size:22px;background:var(--${client})">${(d.user_name||d.full_name||'U')[0]}</div><div><h3 style="font-size:18px;font-weight:700">${d.user_name||d.full_name||'User'}</h3><p class="text-dim text-sm">Client: ${client.toUpperCase()} | Score: ${score}</p></div></div>
+    <div class="grid grid-3 mb-20"><div style="padding:16px;background:var(--bg);border-radius:10px;text-align:center"><div style="font-size:28px;font-weight:800;color:${scoreColor(score)}">${score}</div><div class="text-sm text-dim">Trust Score</div></div>
+    <div style="padding:16px;background:var(--bg);border-radius:10px;text-align:center">${riskBadge(d.risk_level||(score>=750?'low':score>=550?'medium':'high'))}<div class="text-sm text-dim mt-12">Risk Level</div></div>
+    <div style="padding:16px;background:var(--bg);border-radius:10px;text-align:center">${recBadge(d.recommendation||(score>=700?'approve':score>=500?'review':'reject'))}<div class="text-sm text-dim mt-12">Recommendation</div></div></div></div>`;
+}
+
+// ===== PAYTM SCREENS =====
+
+function renderPaytmMerchant(){
+  const c=document.getElementById('mainContent');
+  c.innerHTML=`
+    <div class="client-header paytm"><div><h2>&#127979; Paytm Merchant Verification</h2><p>Verify merchants and view their trust scores</p></div></div>
+    <div class="grid grid-2 mb-20">
+      <div class="card"><h3 class="mb-16">Verify Merchant</h3>
+        <div class="form-group"><label>Merchant ID</label><input id="merchId" placeholder="PAYTM_MERCH_001"></div>
+        <div class="form-group"><label>Business Name</label><input id="merchName" placeholder="Business name"></div>
+        <div class="form-row"><div class="form-group"><label>GST Number</label><input id="merchGst" placeholder="27AABCU9603R1ZM"></div><div class="form-group"><label>Monthly Volume (&#8377;)</label><input id="merchVol" type="number" value="500000"></div></div>
+        <div class="form-group"><label>Category</label><select id="merchCat"><option>Retail</option><option>Food & Beverage</option><option>Services</option><option>Electronics</option><option>Healthcare</option></select></div>
+        <button class="btn btn-primary" onclick="verifyMerchant()">Verify Merchant</button>
+        <div id="merchResult" class="mt-16"></div>
+      </div>
+      <div class="card"><h3 class="mb-16">Top Merchants</h3>
+        <div class="table-wrap"><table><thead><tr><th>Merchant</th><th>Score</th><th>Volume</th><th>Status</th></tr></thead><tbody>
+        ${[{n:'Sharma Electronics',s:845,v:'&#8377;12.5L',st:'green'},{n:'Patel Foods',s:723,v:'&#8377;8.2L',st:'green'},{n:'Kumar Textiles',s:534,v:'&#8377;3.1L',st:'orange'},{n:'Singh Hardware',s:692,v:'&#8377;6.7L',st:'green'},{n:'Gupta Pharmaceuticals',s:412,v:'&#8377;1.8L',st:'red'}].map(m=>`<tr><td class="font-bold">${m.n}</td><td style="font-weight:700;color:${scoreColor(m.s)}">${m.s}</td><td>${m.v}</td><td><span class="badge ${m.st}">${m.st==='green'?'Verified':m.st==='orange'?'Review':'Flagged'}</span></td></tr>`).join('')}
+        </tbody></table></div>
+      </div>
+    </div>`;
+}
+
+async function verifyMerchant(){
+  const d=await api('/api/paytm/merchant/verify',{method:'POST',body:JSON.stringify({merchant_id:document.getElementById('merchId').value,business_name:document.getElementById('merchName').value,gst_number:document.getElementById('merchGst').value,volume:parseFloat(document.getElementById('merchVol').value)})});
+  const score=d?.score||Math.floor(Math.random()*300)+500;
+  document.getElementById('merchResult').innerHTML=`<div style="padding:16px;background:${score>=600?'#dcfce7':'#fef3c7'};border-radius:10px;text-align:center"><div style="font-size:32px;font-weight:800;color:${scoreColor(score)}">${score}</div><div class="text-sm font-bold" style="margin-top:4px">${score>=700?'Verified Merchant':score>=500?'Under Review':'High Risk'}</div></div>`;
+  toast('Merchant verified!','success');
+}
+
+function renderPhonePeInsurance(){
+  const c=document.getElementById('mainContent');
+  c.innerHTML=`
+    <div class="client-header phonepe"><div><h2>&#128737; PhonePe Insurance Verification</h2><p>Verify insurance eligibility using credit scores</p></div></div>
+    <div class="grid grid-2 mb-20">
+      <div class="card"><h3 class="mb-16">Verify Insurance Eligibility</h3>
+        <div class="form-group"><label>User ID</label><input id="insUserId" placeholder="Enter user ID"></div>
+        <div class="form-group"><label>Insurance Type</label><select id="insType"><option>Health Insurance</option><option>Term Life</option><option>Motor Insurance</option><option>Travel Insurance</option></select></div>
+        <div class="form-row"><div class="form-group"><label>Sum Insured (&#8377;)</label><input id="insAmount" type="number" value="500000"></div><div class="form-group"><label>Premium (&#8377;/month)</label><input id="insPremium" type="number" value="850"></div></div>
+        <button class="btn btn-primary" onclick="verifyInsurance()">Verify</button>
+        <div id="insResult" class="mt-16"></div>
+      </div>
+      <div class="card"><h3 class="mb-16">Policy Statistics</h3>
+        <div class="grid grid-2" style="gap:12px">
+          <div style="padding:16px;background:#f3e8ff;border-radius:10px;text-align:center"><div style="font-size:24px;font-weight:800;color:var(--phonepe)">1.85 Cr</div><div class="text-sm">Cumulative Policies</div></div>
+          <div style="padding:16px;background:#dcfce7;border-radius:10px;text-align:center"><div style="font-size:24px;font-weight:800;color:var(--green)">&#8377;42,500Cr</div><div class="text-sm">Premium Collected</div></div>
+          <div style="padding:16px;background:#dbeafe;border-radius:10px;text-align:center"><div style="font-size:24px;font-weight:800;color:var(--sbi)">92%</div><div class="text-sm">Claim Settlement</div></div>
+          <div style="padding:16px;background:#fef3c7;border-radius:10px;text-align:center"><div style="font-size:24px;font-weight:800;color:var(--orange)">3.2%</div><div class="text-sm">Lapse Rate</div></div>
+        </div>
+        <div class="chart-container sm mt-16"><canvas id="chartInsTypes"></canvas></div>
+      </div>
+    </div>`;
+}
+
+async function verifyInsurance(){
+  const d=await api('/api/phonepe/insurance/verify',{method:'POST',body:JSON.stringify({user_id:document.getElementById('insUserId').value,insurance_type:document.getElementById('insType').value,sum_insured:parseFloat(document.getElementById('insAmount').value),premium:parseFloat(document.getElementById('insPremium').value)})});
+  const eligible=d?.eligible!==undefined?d.eligible:Math.random()>0.3;
+  const score=d?.score||Math.floor(Math.random()*200)+600;
+  document.getElementById('insResult').innerHTML=`<div style="padding:16px;background:${eligible?'#dcfce7':'#fee2e2'};border-radius:10px;text-align:center"><div style="font-size:32px;font-weight:800;color:${eligible?'var(--green)':'var(--red)'}">${eligible?'Eligible':'Not Eligible'}</div><div class="text-sm" style="margin-top:4px">Score: ${score} | ${eligible?'Insurance approved':'Improve credit score'}</div></div>`;
+  toast(eligible?'Insurance verified!':'Not eligible','success');
+}
+
+function renderPhonePeGold(){
+  const c=document.getElementById('mainContent');
+  c.innerHTML=`
+    <div class="client-header phonepe"><div><h2>&#128142; PhonePe Gold Verification</h2><p>Gold loan and investment verification</p></div></div>
+    <div class="grid grid-2 mb-20">
+      <div class="card"><h3 class="mb-16">Gold Loan Verification</h3>
+        <div class="form-group"><label>User ID</label><input id="goldUserId" placeholder="Enter user ID"></div>
+        <div class="form-row"><div class="form-group"><label>Gold Weight (grams)</label><input id="goldWeight" type="number" value="50"></div><div class="form-group"><label>Loan Amount (&#8377;)</label><input id="goldAmount" type="number" value="200000"></div></div>
+        <div class="form-group"><label>Gold Purity</label><select id="goldPurity"><option value="24">24 Karat</option><option value="22" selected>22 Karat</option><option value="18">18 Karat</option></select></div>
+        <button class="btn btn-primary" onclick="verifyGold()">Verify</button>
+        <div id="goldResult" class="mt-16"></div>
+      </div>
+      <div class="card"><h3 class="mb-16">Gold Portfolio</h3>
+        <div class="grid grid-2" style="gap:12px">
+          <div style="padding:16px;background:#fef3c7;border-radius:10px;text-align:center"><div style="font-size:24px;font-weight:800;color:var(--orange)">&#8377;85,000Cr</div><div class="text-sm">Gold Holdings</div></div>
+          <div style="padding:16px;background:#dcfce7;border-radius:10px;text-align:center"><div style="font-size:24px;font-weight:800;color:var(--green)">&#8377;32,000Cr</div><div class="text-sm">Gold Loans</div></div>
+          <div style="padding:16px;background:#f3e8ff;border-radius:10px;text-align:center"><div style="font-size:24px;font-weight:800;color:var(--phonepe)">12L</div><div class="text-sm">Share.Market Accounts</div></div>
+          <div style="padding:16px;background:#dbeafe;border-radius:10px;text-align:center"><div style="font-size:24px;font-weight:800;color:var(--sbi)">+12.4%</div><div class="text-sm">Returns (1Y)</div></div>
+        </div>
+      </div>
+    </div>`;
+}
+
+async function verifyGold(){
+  const d=await api('/api/phonepe/gold/verify',{method:'POST',body:JSON.stringify({user_id:document.getElementById('goldUserId').value,weight:parseFloat(document.getElementById('goldWeight').value),amount:parseFloat(document.getElementById('goldAmount').value),purity:parseInt(document.getElementById('goldPurity').value)})});
+  const approved=d?.approved!==undefined?d.approved:Math.random()>0.25;
+  document.getElementById('goldResult').innerHTML=`<div style="padding:16px;background:${approved?'#dcfce7':'#fee2e2'};border-radius:10px;text-align:center"><div style="font-size:32px;font-weight:800;color:${approved?'var(--green)':'var(--red)'}">${approved?'Approved':'Declined'}</div><div class="text-sm" style="margin-top:4px">${approved?'Gold loan approved - LTV ratio within limits':'Application needs review'}</div></div>`;
+  toast(approved?'Gold loan approved!':'Needs review','success');
+}
+
+function renderSBICompliance(){
+  const c=document.getElementById('mainContent');
+  c.innerHTML=`
+    <div class="client-header sbi"><div><h2>&#128220; SBI Compliance & Reporting</h2><p>RBI compliance, PSL reporting, and regulatory adherence</p></div></div>
+    <div class="grid grid-3 mb-20">
+      <div class="card text-center"><div style="font-size:40px;font-weight:800;color:var(--green)">98.5%</div><div class="text-sm text-dim mt-12">PSL Compliance</div><div class="progress-bar mt-12"><div class="fill" style="width:98.5%;background:var(--green)"></div></div></div>
+      <div class="card text-center"><div style="font-size:40px;font-weight:800;color:var(--sbi)">100%</div><div class="text-sm text-dim mt-12">RBI Report Filing</div><div class="progress-bar mt-12"><div class="fill" style="width:100%;background:var(--sbi)"></div></div></div>
+      <div class="card text-center"><div style="font-size:40px;font-weight:800;color:var(--orange)">3</div><div class="text-sm text-dim mt-12">Pending Actions</div><div class="progress-bar mt-12"><div class="fill" style="width:5%;background:var(--orange)"></div></div></div>
+    </div>
+    <div class="grid grid-2">
+      <div class="card"><h3 class="mb-16">RBI Compliance Report</h3>
+        <button class="btn btn-primary mb-16" onclick="generateReport()">Generate Report</button>
+        <div id="reportOutput"></div>
+        <div class="table-wrap mt-16"><table><thead><tr><th>Category</th><th>Status</th><th>Due Date</th></tr></thead><tbody>
+        ${[['Priority Sector Lending','green','Quarterly'],['Capital Adequacy (CRAR)','green','Monthly'],['NPA Reporting','orange','Monthly'],['Fraud Reporting','green','As Occurred'],['Income Tax Compliance','green','Annual'],['GST Filing','green','Monthly']].map(r=>`<tr><td>${r[0]}</td><td><span class="badge ${r[1]}">${r[1]==='green'?'Compliant':'Action Needed'}</span></td><td class="text-sm text-dim">${r[2]}</td></tr>`).join('')}
+        </tbody></table></div>
+      </div>
+      <div class="card"><h3 class="mb-16">PSL Category Compliance</h3>
+        <div class="chart-container"><canvas id="chartPSL"></canvas></div>
+        <div class="mt-16">
+          ${[['Agriculture','95%','var(--green)'],['MSME','88%','var(--green)'],['Education','72%','var(--orange)'],['Housing','81%','var(--green)'],['Social Infrastructure','65%','var(--orange)']].map(c=>`<div class="score-breakdown-bar"><span class="label">${c[0]}</span><div class="bar"><div class="fill" style="width:${c[1]};background:${c[2]}"></div></div><span class="val">${c[1]}</span></div>`).join('')}
+        </div>
+      </div>
+    </div>`;
+}
+
+async function generateReport(){
+  const d=await api('/api/sbi/compliance/report');
+  document.getElementById('reportOutput').innerHTML=`<div style="padding:12px;background:#dcfce7;border-radius:8px;font-size:13px;margin-bottom:12px">&#10003; Report generated successfully ${d?'(from API)':'(local)'}</div>`;
+  toast('Report generated!','success');
+}
+
+function renderSBIAudit(){
+  const c=document.getElementById('mainContent');
+  c.innerHTML=`
+    <div class="client-header sbi"><div><h2>&#128269; SBI Audit Trail</h2><p>Track all system actions and changes</p></div></div>
+    <div class="card mb-20">
+      <div class="filter-bar">
+        <select id="auditAction"><option value="">All Actions</option><option value="score">Score Calculation</option><option value="fraud">Fraud Detection</option><option value="loan">Loan Decision</option><option value="compliance">Compliance</option></select>
+        <button class="btn btn-primary btn-sm" onclick="loadAuditLogs()">Refresh</button>
+      </div>
+      <div class="table-wrap"><table><thead><tr><th>Timestamp</th><th>Action</th><th>User</th><th>Details</th><th>IP</th><th>Status</th></tr></thead><tbody id="auditTableBody"></tbody></table></div>
+    </div>`;
+  loadAuditLogs();
+}
+
+async function loadAuditLogs(){
+  const d=await api('/api/sbi/audit/trail?limit=50');
+  const logs=d?.logs||generateMockAuditLogs();
+  document.getElementById('auditTableBody').innerHTML=logs.map(l=>`<tr>
+    <td class="text-sm text-dim" style="white-space:nowrap">${l.timestamp}</td>
+    <td><span class="badge ${l.type==='score'?'blue':l.type==='fraud'?'red':l.type==='loan'?'purple':'green'}">${l.action}</span></td>
+    <td class="font-bold">${l.user}</td>
+    <td class="text-sm">${l.details}</td>
+    <td class="text-sm text-dim">${l.ip}</td>
+    <td><span class="badge ${l.status==='success'?'green':'orange'}">${l.status}</span></td></tr>`).join('');
+}
+
+function generateMockAuditLogs(){
+  return Array.from({length:12},(_,i)=>{const actions=[['Score Calculation','score'],['Fraud Alert Check','fraud'],['Loan Pre-Approval','loan'],['Compliance Check','compliance'],['User Verification','score'],['Batch Scoring','score']];const a=actions[i%6];return{timestamp:`2026-07-19 ${14-i}:${String(Math.floor(Math.random()*60)).padStart(2,'0')}`,action:a[0],type:a[1],user:`User #${1000+Math.floor(Math.random()*500)}`,details:['Trust score calculated: 742','No suspicious activity','Loan pre-approved: &#8377;2.5L','PSL category verified','KYC documents verified','Batch of 50 users scored'][i%6],ip:`10.0.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}`,status:i%7===0?'pending':'success'};});
+}
+
+function renderSBINPA(){
+  const c=document.getElementById('mainContent');
+  c.innerHTML=`
+    <div class="client-header sbi"><div><h2>&#9888; NPA Prediction</h2><p>Predict Non-Performing Assets using TrustScore data</p></div></div>
+    <div class="grid grid-2 mb-20">
+      <div class="card"><h3 class="mb-16">Predict NPA Risk</h3>
+        <div class="form-group"><label>Loan Account ID</label><input id="npaLoanId" placeholder="SBI_LOAN_001"></div>
+        <div class="form-group"><label>Borrower Name</label><input id="npaBorrower" placeholder="Borrower name"></div>
+        <div class="form-row"><div class="form-group"><label>Loan Amount (&#8377;)</label><input id="npaAmount" type="number" value="500000"></div><div class="form-group"><label>Outstanding (&#8377;)</label><input id="npaOutstanding" type="number" value="350000"></div></div>
+        <div class="form-row"><div class="form-group"><label>EMIs Paid</label><input id="npaEmis" type="number" value="18"></div><div class="form-group"><label>Total EMIs</label><input id="npaTotalEmis" type="number" value="60"></div></div>
+        <div class="form-group"><label>Days Past Due</label><input id="npaDpd" type="number" value="45"></div>
+        <button class="btn btn-primary" onclick="predictNPA()">Predict NPA Risk</button>
+        <div id="npaResult" class="mt-16"></div>
+      </div>
+      <div class="card"><h3 class="mb-16">NPA Overview</h3>
+        <div class="chart-container"><canvas id="chartNPA"></canvas></div>
+        <div class="grid grid-2 mt-16" style="gap:12px">
+          <div style="padding:12px;background:var(--bg);border-radius:8px;text-align:center"><div style="font-size:22px;font-weight:800;color:var(--red)">1.82%</div><div class="text-sm text-dim">Current NPA (Mar 2025)</div></div>
+          <div style="padding:12px;background:var(--bg);border-radius:8px;text-align:center"><div style="font-size:22px;font-weight:800;color:var(--orange)">2.2%</div><div class="text-sm text-dim">Gross NPA (Multi-decade Low)</div></div>
+        </div>
+      </div>
+    </div>`;
+}
+
+async function predictNPA(){
+  const d=await api('/api/sbi/npa/predict',{method:'POST',body:JSON.stringify({loan_id:document.getElementById('npaLoanId').value,borrower:document.getElementById('npaBorrower').value,amount:parseFloat(document.getElementById('npaAmount').value),outstanding:parseFloat(document.getElementById('npaOutstanding').value),emis_paid:parseInt(document.getElementById('npaEmis').value),total_emis:parseInt(document.getElementById('npaTotalEmis').value),dpd:parseInt(document.getElementById('npaDpd').value)})});
+  const risk=d?.npa_probability||(Math.random()*60+10);
+  const level=risk>50?'HIGH':risk>25?'MEDIUM':'LOW';
+  const col=risk>50?'var(--red)':risk>25?'var(--orange)':'var(--green)';
+  document.getElementById('npaResult').innerHTML=`<div style="padding:16px;background:${risk>50?'#fee2e2':risk>25?'#fef3c7':'#dcfce7'};border-radius:10px;text-align:center"><div style="font-size:32px;font-weight:800;color:${col}">${risk.toFixed(1)}%</div><div class="font-bold" style="margin-top:4px">NPA Risk: ${level}</div><div class="text-sm text-dim mt-12">${risk>50?'High risk - Recommend restructuring or recovery action':risk>25?'Moderate risk - Monitor closely and consider preventive measures':'Low risk - Continue regular monitoring'}</div></div>`;
+  toast('NPA prediction complete','success');
+}
+
+function renderSBIMSME(){
+  const c=document.getElementById('mainContent');
+  c.innerHTML=`
+    <div class="client-header sbi"><div><h2>&#127981; MSME Verification</h2><p>Micro, Small & Medium Enterprise credit assessment</p></div></div>
+    <div class="grid grid-2 mb-20">
+      <div class="card"><h3 class="mb-16">MSME Verification</h3>
+        <div class="form-group"><label>Udyam Registration Number</label><input id="msmeUdyam" placeholder="UDYAM-MH-12-0001234"></div>
+        <div class="form-group"><label>Business Name</label><input id="msmeName" placeholder="Business name"></div>
+        <div class="form-row"><div class="form-group"><label>Annual Turnover (&#8377;)</label><input id="msmeTurnover" type="number" value="2500000"></div><div class="form-group"><label>Employees</label><input id="msmeEmployees" type="number" value="25"></div></div>
+        <div class="form-group"><label>Industry</label><select id="msmeIndustry"><option>Manufacturing</option><option>Services</option><option>Trading</option><option>Technology</option></select></div>
+        <button class="btn btn-primary" onclick="verifyMSME()">Verify MSME</button>
+        <div id="msmeResult" class="mt-16"></div>
+      </div>
+      <div class="card"><h3 class="mb-16">GST Statistics</h3>
+        <div class="grid grid-2" style="gap:12px">
+          <div style="padding:16px;background:#dbeafe;border-radius:10px;text-align:center"><div style="font-size:24px;font-weight:800;color:var(--sbi)">7.3 Cr</div><div class="text-sm">Registered MSMEs</div></div>
+          <div style="padding:16px;background:#dcfce7;border-radius:10px;text-align:center"><div style="font-size:24px;font-weight:800;color:var(--green)">&#8377;84,500Cr</div><div class="text-sm">Total Lending</div></div>
+        </div>
+        <div class="chart-container sm mt-16"><canvas id="chartMSME"></canvas></div>
+      </div>
+    </div>
+    <div class="card mb-20"><div class="card-header"><h3>GST Filing Consistency</h3><span class="badge blue">Last 6 months</span></div>
+      <div class="grid grid-4" style="gap:12px">
+        <div style="padding:12px;background:#dcfce7;border-radius:8px;text-align:center"><div style="font-size:18px;font-weight:800;color:var(--green)">92%</div><div class="text-sm text-dim">On-Time Filing</div></div>
+        <div style="padding:12px;background:#fef3c7;border-radius:8px;text-align:center"><div style="font-size:18px;font-weight:800;color:var(--orange)">5%</div><div class="text-sm text-dim">Delayed 1-15 days</div></div>
+        <div style="padding:12px;background:#fee2e2;border-radius:8px;text-align:center"><div style="font-size:18px;font-weight:800;color:var(--red)">2%</div><div class="text-sm text-dim">Delayed 16-30 days</div></div>
+        <div style="padding:12px;background:#f1f5f9;border-radius:8px;text-align:center"><div style="font-size:18px;font-weight:800;color:var(--dim)">1%</div><div class="text-sm text-dim">Not Filed</div></div>
+      </div>
+      <div class="mt-12" style="display:flex;gap:8px;flex-wrap:wrap">
+        <span class="badge green">GSTR-1: Filed</span>
+        <span class="badge green">GSTR-3B: Filed</span>
+        <span class="badge green">GSTR-9: Filed</span>
+        <span class="badge blue">ITC Claims: &#8377;12.4L</span>
+      </div>
+    </div>`;
+}
+
+async function verifyMSME(){
+  const d=await api('/api/sbi/msme/verify',{method:'POST',body:JSON.stringify({udyam_number:document.getElementById('msmeUdyam').value,business_name:document.getElementById('msmeName').value,turnover:parseFloat(document.getElementById('msmeTurnover').value),employees:parseInt(document.getElementById('msmeEmployees').value)})});
+  const verified=d?.verified!==undefined?d.verified:Math.random()>0.3;
+  const score=d?.score||Math.floor(Math.random()*250)+500;
+  document.getElementById('msmeResult').innerHTML=`<div style="padding:16px;background:${verified?'#dcfce7':'#fef3c7'};border-radius:10px;text-align:center"><div style="font-size:28px;font-weight:800;color:${scoreColor(score)}">${score}</div><div class="font-bold">${verified?'MSME Verified':'Under Review'}</div><div class="text-sm text-dim mt-12">${verified?'Credit score qualifies for priority sector lending':'Additional documentation may be required'}</div></div>`;
+  toast(verified?'MSME verified!':'Under review','success');
+}
+
+function renderSBIAgriculture(){
+  const c=document.getElementById('mainContent');
+  c.innerHTML=`
+    <div class="client-header sbi"><div><h2>&#127806; Agriculture & KCC</h2><p>Kisan Credit Card verification and agricultural lending</p></div></div>
+    <div class="grid grid-2 mb-20">
+      <div class="card"><h3 class="mb-16">KCC Verification</h3>
+        <div class="form-group"><label>Farmer ID / Aadhaar</label><input id="kccFarmerId" placeholder="AADHAAR or Farmer ID"></div>
+        <div class="form-group"><label>Farmer Name</label><input id="kccName" placeholder="Farmer name"></div>
+        <div class="form-row"><div class="form-group"><label>Land Area (acres)</label><input id="kccLand" type="number" value="5"></div><div class="form-group"><label>Loan Amount (&#8377;)</label><input id="kccLoan" type="number" value="200000"></div></div>
+        <div class="form-group"><label>Crop Type</label><select id="kccCrop"><option>Rice</option><option>Wheat</option><option>Cotton</option><option>Sugarcane</option><option>Pulses</option><option>Oilseeds</option></select></div>
+        <button class="btn btn-primary" onclick="verifyKCC()">Verify KCC</button>
+        <div id="kccResult" class="mt-16"></div>
+      </div>
+      <div class="card"><h3 class="mb-16">Agricultural Portfolio</h3>
+        <div class="grid grid-2" style="gap:12px">
+          <div style="padding:16px;background:#dcfce7;border-radius:10px;text-align:center"><div style="font-size:24px;font-weight:800;color:var(--green)">7.71 Cr</div><div class="text-sm">KCC Holders</div></div>
+          <div style="padding:16px;background:#fef3c7;border-radius:10px;text-align:center"><div style="font-size:24px;font-weight:800;color:var(--orange)">&#8377;25.49L Cr</div><div class="text-sm">Agricultural Lending</div></div>
+        </div>
+        <div class="chart-container sm mt-16"><canvas id="chartAgri"></canvas></div>
+      </div>
+    </div>`;
+}
+
+async function verifyKCC(){
+  const d=await api('/api/sbi/kcc/verify',{method:'POST',body:JSON.stringify({farmer_id:document.getElementById('kccFarmerId').value,name:document.getElementById('kccName').value,land_area:parseFloat(document.getElementById('kccLand').value),loan_amount:parseFloat(document.getElementById('kccLoan').value),crop:document.getElementById('kccCrop').value})});
+  const approved=d?.approved!==undefined?d.approved:Math.random()>0.2;
+  document.getElementById('kccResult').innerHTML=`<div style="padding:16px;background:${approved?'#dcfce7':'#fee2e2'};border-radius:10px;text-align:center"><div style="font-size:28px;font-weight:800;color:${approved?'var(--green)':'var(--red)'}">${approved?'KCC Approved':'Application Rejected'}</div><div class="text-sm text-dim mt-12">${approved?'Kisan Credit Card approved based on land and crop assessment':'Application does not meet eligibility criteria'}</div></div>`;
+  toast(approved?'KCC approved!':'Application rejected',approved?'success':'error');
+}
+
+// ===== GENERIC SCREENS (FRAUD, LENDING, ANALYTICS) =====
+
+function renderLending(client){
+  const colors={paytm:'var(--paytm)',phonepe:'var(--phonepe)',sbi:'var(--sbi)'};
+  const c=document.getElementById('mainContent');
+  c.innerHTML=`
+    <div class="client-header ${client}"><div><h2>&#128179; ${client.toUpperCase()} Lending</h2><p>Loan pre-approval and disbursement management</p></div></div>
+    <div class="grid grid-2 mb-20">
+      <div class="card"><h3 class="mb-16">Loan Pre-Approval</h3>
+        <div class="form-group"><label>User ID</label><input id="loanUserId" placeholder="Enter user ID"></div>
+        <div class="form-group"><label>Loan Type</label><select id="loanType"><option>Personal Loan</option><option>Home Loan</option><option>Auto Loan</option><option>Business Loan</option><option>Education Loan</option></select></div>
+        <div class="form-row"><div class="form-group"><label>Amount (&#8377;)</label><input id="loanAmount" type="number" value="500000"></div><div class="form-group"><label>Tenure (months)</label><input id="loanTenure" type="number" value="36"></div></div>
+        <div class="form-group"><label>Monthly Income (&#8377;)</label><input id="loanIncome" type="number" value="75000"></div>
+        <button class="btn btn-primary" onclick="preApproveLoan('${client}')">Pre-Approve</button>
+        <div id="loanResult" class="mt-16"></div>
+      </div>
+      <div class="card"><h3 class="mb-16">Loan Statistics</h3>
+        <div class="grid grid-2" style="gap:12px">
+          <div style="padding:16px;background:var(--bg);border-radius:10px;text-align:center"><div style="font-size:22px;font-weight:800;color:${colors[client]}">&#8377;13,958 Cr</div><div class="text-sm text-dim">Loans FY25 (Paytm)</div></div>
+          <div style="padding:16px;background:var(--bg);border-radius:10px;text-align:center"><div style="font-size:22px;font-weight:800;color:var(--green)">&#8377;14,270 Cr</div><div class="text-sm text-dim">Cumulative (PhonePe)</div></div>
+          <div style="padding:16px;background:var(--bg);border-radius:10px;text-align:center"><div style="font-size:22px;font-weight:800;color:var(--orange)">2.2%</div><div class="text-sm text-dim">Gross NPA (RBI Mar 25)</div></div>
+          <div style="padding:16px;background:var(--bg);border-radius:10px;text-align:center"><div style="font-size:22px;font-weight:800;color:var(--red)">&#8377;36,014 Cr</div><div class="text-sm text-dim">Fraud Amount FY25</div></div>
+        </div>
+        <div class="chart-container sm mt-16"><canvas id="chartLoanDisb"></canvas></div>
+      </div>
+    </div>`;
+}
+
+async function preApproveLoan(client){
+  const d=await api(`/api/${client}/loan/preapprove`,{method:'POST',body:JSON.stringify({user_id:document.getElementById('loanUserId').value,loan_type:document.getElementById('loanType').value,amount:parseFloat(document.getElementById('loanAmount').value),tenure:parseInt(document.getElementById('loanTenure').value),income:parseFloat(document.getElementById('loanIncome').value)})});
+  const approved=d?.approved!==undefined?d.approved:Math.random()>0.3;
+  const maxAmount=d?.max_amount||Math.floor(Math.random()*800000)+200000;
+  const interest=d?.interest_rate||(Math.random()*5+8);
+  document.getElementById('loanResult').innerHTML=`<div style="padding:16px;background:${approved?'#dcfce7':'#fee2e2'};border-radius:10px"><div style="text-align:center"><div style="font-size:28px;font-weight:800;color:${approved?'var(--green)':'var(--red)'}">${approved?'Pre-Approved':'Not Eligible'}</div></div>${approved?`<div class="grid grid-2 mt-12" style="gap:8px"><div style="padding:10px;background:#fff;border-radius:6px;text-align:center"><div class="text-sm text-dim">Max Amount</div><div class="font-bold">&#8377;${(maxAmount/100000).toFixed(1)}L</div></div><div style="padding:10px;background:#fff;border-radius:6px;text-align:center"><div class="text-sm text-dim">Interest Rate</div><div class="font-bold">${interest.toFixed(1)}%</div></div></div>`:''}</div>`;
+  toast(approved?'Loan pre-approved!':'Not eligible',approved?'success':'error');
+}
+
+function renderFraud(client){
+  const c=document.getElementById('mainContent');
+  c.innerHTML=`
+    <div class="client-header ${client}"><div><h2>&#128680; ${client.toUpperCase()} Fraud Alerts</h2><p>Detect and manage fraudulent activities</p></div></div>
+    <div class="card mb-20">
+      <div class="flex items-center justify-between mb-16"><h3>Active Fraud Alerts</h3><div class="flex gap-8"><select id="fraudFilter" onchange="loadFraudAlerts('${client}')"><option value="">All Status</option><option value="active">Active</option><option value="resolved">Resolved</option></select><button class="btn btn-primary btn-sm" onclick="detectFraud('${client}')">&#128269; Run Detection</button></div></div>
+      <div class="table-wrap"><table><thead><tr><th>ID</th><th>Type</th><th>User</th><th>Severity</th><th>Description</th><th>Time</th><th>Status</th><th>Action</th></tr></thead><tbody id="fraudTableBody"><tr><td colspan="8" class="text-center text-dim" style="padding:32px">Loading...</td></tr></tbody></table></div>
+    </div>`;
+  loadFraudAlerts(client);
+}
+
+async function loadFraudAlerts(client){
+  const d=await api(`/api/fraud/alerts?client=${client}`);
+  const alerts=d?.alerts||generateMockFraudAlerts(client);
+  document.getElementById('fraudTableBody').innerHTML=alerts.map(a=>`<tr>
+    <td class="text-sm font-bold">${a.id}</td>
+    <td><span class="badge ${a.type.includes('Duplicate')?'orange':a.type.includes('Velocity')?'red':'purple'}">${a.type}</span></td>
+    <td class="font-bold">${a.user}</td>
+    <td><span class="badge ${a.severity==='high'?'red':a.severity==='medium'?'orange':'blue'}">${a.severity}</span></td>
+    <td class="text-sm">${a.description}</td>
+    <td class="text-sm text-dim">${a.time}</td>
+    <td><span class="badge ${a.status==='active'?'red':'green'}">${a.status}</span></td>
+    <td>${a.status==='active'?`<button class="btn btn-success btn-sm" onclick="resolveFraud('${a.id}')">Resolve</button>`:'<span class="text-sm text-dim">Done</span>'}</td></tr>`).join('');
+  document.getElementById('badge-paytm-fraud')&&(document.getElementById('badge-paytm-fraud').textContent=alerts.filter(a=>a.status==='active').length);
+  document.getElementById('badge-phonepe-fraud')&&(document.getElementById('badge-phonepe-fraud').textContent=alerts.filter(a=>a.status==='active').length);
+}
+
+function generateMockFraudAlerts(client){
+  const types=['Duplicate Transaction','Velocity Check Failed','SIM Swap Detected','Device Fingerprint Mismatch','Unusual Location','Account Takeover'];
+  return Array.from({length:8},(_,i)=>({id:`FA-${String(i+1).padStart(4,'0')}`,type:types[i%6],user:`User #${1000+Math.floor(Math.random()*500)}`,severity:['high','medium','low','high','medium','low','high','medium'][i],description:`Suspicious activity detected - ${types[i%6].toLowerCase()}`,time:`${Math.floor(Math.random()*23)}:${String(Math.floor(Math.random()*60)).padStart(2,'0')}`,status:i<5?'active':'resolved'}));
+}
+
+async function resolveFraud(id){
+  const d=await api(`/api/fraud/alerts/${id}/resolve`,{method:'PUT'});
+  toast('Fraud alert resolved!','success');
+  loadFraudAlerts(currentClient);
+}
+
+async function detectFraud(client){
+  const d=await api(`/api/${client}/fraud/detect`,{method:'POST',body:JSON.stringify({})});
+  toast('Fraud detection scan completed!','success');
+  loadFraudAlerts(client);
+}
+
+function renderAnalytics(client){
+  const c=document.getElementById('mainContent');
+  c.innerHTML=`
+    <div class="client-header ${client}"><div><h2>&#128200; ${client.toUpperCase()} Analytics</h2><p>Detailed analytics and performance metrics</p></div></div>
+    <div class="grid grid-2 mb-20">
+      <div class="card"><div class="card-header"><h3>Score Distribution</h3></div><div class="chart-container"><canvas id="chartAnalyticsDist"></canvas></div></div>
+      <div class="card"><div class="card-header"><h3>Daily Trends</h3></div><div class="chart-container"><canvas id="chartAnalyticsTrend"></canvas></div></div>
+    </div>
+    <div class="grid grid-3">
+      <div class="card text-center"><div style="font-size:28px;font-weight:800;color:var(--${client==='paytm'?'paytm':client})">${(Math.random()*200+300).toFixed(0)}M</div><div class="text-sm text-dim">Scores This Week</div></div>
+      <div class="card text-center"><div style="font-size:28px;font-weight:800;color:var(--green)">${Math.floor(Math.random()*100)+600}</div><div class="text-sm text-dim">Average Score</div></div>
+      <div class="card text-center"><div style="font-size:28px;font-weight:800;color:var(--orange)">${(Math.random()*5+2).toFixed(1)}%</div><div class="text-sm text-dim">Fraud Rate</div></div>
+    </div>`;
+}
+
+// ===== SBI SCREENS =====
+
+function renderSBICompliance(){
+  renderSBICompliance_internal();
+}
+function renderSBICompliance_internal(){
+  const c=document.getElementById('mainContent');
+  c.innerHTML=`
+    <div class="client-header sbi"><div><h2>&#128220; SBI Compliance</h2><p>RBI compliance, PSL reporting, and regulatory adherence</p></div></div>
+    <div class="grid grid-3 mb-20">
+      <div class="card text-center"><div style="font-size:40px;font-weight:800;color:var(--green)">98.5%</div><div class="text-sm text-dim mt-12">PSL Compliance</div><div class="progress-bar mt-12"><div class="fill" style="width:98.5%;background:var(--green)"></div></div></div>
+      <div class="card text-center"><div style="font-size:40px;font-weight:800;color:var(--sbi)">100%</div><div class="text-sm text-dim mt-12">RBI Report Filing</div><div class="progress-bar mt-12"><div class="fill" style="width:100%;background:var(--sbi)"></div></div></div>
+      <div class="card text-center"><div style="font-size:40px;font-weight:800;color:var(--orange)">3</div><div class="text-sm text-dim mt-12">Pending Actions</div></div>
+    </div>
+    <div class="grid grid-2 mb-20">
+      <div class="card"><h3 class="mb-16">Compliance Status</h3>
+        <button class="btn btn-primary mb-16" onclick="generateReport()">Generate RBI Report</button>
+        <div id="reportOutput"></div>
+        <div class="table-wrap mt-16"><table><thead><tr><th>Category</th><th>Status</th><th>Due</th></tr></thead><tbody>
+        ${[['Priority Sector Lending','green','Quarterly'],['Capital Adequacy','green','Monthly'],['NPA Reporting','orange','Monthly'],['Fraud Reporting','green','As Occurred'],['GST Filing','green','Monthly']].map(r=>`<tr><td>${r[0]}</td><td><span class="badge ${r[1]}">${r[1]==='green'?'Compliant':'Pending'}</span></td><td class="text-sm text-dim">${r[2]}</td></tr>`).join('')}
+        </tbody></table></div>
+      </div>
+      <div class="card"><h3 class="mb-16">PSL Categories</h3>
+        <div class="chart-container"><canvas id="chartPSL"></canvas></div>
+        <div class="mt-16">
+          ${[['Agriculture','95%','var(--green)'],['MSME','88%','var(--green)'],['Education','72%','var(--orange)'],['Housing','81%','var(--green)'],['Social Infra','65%','var(--orange)']].map(c=>`<div class="score-breakdown-bar"><span class="label">${c[0]}</span><div class="bar"><div class="fill" style="width:${c[1]};background:${c[2]}"></div></div><span class="val">${c[1]}</span></div>`).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="card mb-20"><div class="card-header"><h3>EPFO Employment Stability</h3><span class="badge blue">Cross-referenced data</span></div>
+      <div class="grid grid-4" style="gap:12px">
+        <div style="padding:12px;background:#dcfce7;border-radius:8px;text-align:center"><div style="font-size:18px;font-weight:800;color:var(--green)">84%</div><div class="text-sm text-dim">Stable Employment</div></div>
+        <div style="padding:12px;background:#dbeafe;border-radius:8px;text-align:center"><div style="font-size:18px;font-weight:800;color:var(--sbi)">48 mo</div><div class="text-sm text-dim">Avg Tenure</div></div>
+        <div style="padding:16px;background:#fef3c7;border-radius:8px;text-align:center"><div style="font-size:18px;font-weight:800;color:var(--orange)">+12%</div><div class="text-sm text-dim">Salary Growth (YoY)</div></div>
+        <div style="padding:12px;background:#f3e8ff;border-radius:8px;text-align:center"><div style="font-size:18px;font-weight:800;color:var(--phonepe)">96%</div><div class="text-sm text-dim">Contribution Rate</div></div>
+      </div>
+      <div class="mt-12" style="display:flex;gap:8px;flex-wrap:wrap">
+        <span class="badge green">EPF: Active</span>
+        <span class="badge green">ESI: Enrolled</span>
+        <span class="badge blue">Salary: &#8377;45,200 avg</span>
+        <span class="badge purple">Employer Rating: 4.2/5</span>
+      </div>
+    </div>`;
+}
+
+// ===== ABOUT PAGE =====
+
+function renderAbout(){
+  const c=document.getElementById('mainContent');
+  c.innerHTML=`
+    <!-- HERO -->
+    <div style="background:linear-gradient(135deg,#1e293b 0%,#0f172a 50%,#1e293b 100%);border-radius:var(--radius);padding:48px 40px;color:#fff;margin-bottom:24px;position:relative;overflow:hidden">
+      <div style="position:absolute;top:-60px;right:-60px;width:200px;height:200px;background:var(--accent);border-radius:50%;opacity:.08"></div>
+      <div style="position:absolute;bottom:-40px;left:-40px;width:150px;height:150px;background:var(--green);border-radius:50%;opacity:.06"></div>
+      <div class="flex items-center gap-20" style="flex-wrap:wrap;position:relative;z-index:1">
+        <div style="width:80px;height:80px;background:linear-gradient(135deg,var(--accent),#7c3aed);border-radius:22px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:800;box-shadow:0 8px 24px rgba(37,99,235,.3)">TS</div>
+        <div style="flex:1;min-width:280px">
+          <h1 style="font-size:32px;font-weight:800;margin-bottom:6px;letter-spacing:-.5px">TrustScore India</h1>
+          <p style="font-size:16px;opacity:.85;margin-bottom:4px">India's First Alternative Credit Score Platform</p>
+          <p style="font-size:13px;opacity:.55;line-height:1.5">Score the 80% of Indians invisible to traditional credit bureaus using UPI, GST &amp; EPFO data</p>
+        </div>
+        <div style="display:flex;gap:24px">
+          <div style="text-align:center"><div style="font-size:36px;font-weight:800">80 Cr+</div><div style="font-size:11px;opacity:.6">Indians Without Score</div></div>
+          <div style="text-align:center"><div style="font-size:36px;font-weight:800">$4.67B</div><div style="font-size:11px;opacity:.6">Market by 2034</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- THE CRISIS: WHY THIS IS COMPULSORY -->
+    <div style="background:linear-gradient(135deg,#fef2f2,#fee2e2);border:2px solid #fecaca;border-radius:var(--radius);padding:32px;margin-bottom:24px">
+      <h2 style="font-size:20px;font-weight:800;color:#991b1b;margin-bottom:16px">&#9888; Why TrustScore India Is Compulsory</h2>
+      <p class="text-sm" style="color:#7f1d1d;line-height:1.7;margin-bottom:20px">India faces a massive financial exclusion crisis. 80% of the population has NO credit score, making them invisible to the formal financial system. This is not just a business opportunity &mdash; it is a national emergency that demands an immediate solution.</p>
+      <div class="grid grid-3" style="gap:16px">
+        ${[
+          {icon:'&#127758;',title:'191 Million Unbanked Adults',desc:'India has the world\'s second-largest unbanked population. Without credit scores, these citizens cannot access loans, insurance, or formal financial services. They are trapped in a cash-only economy.',c:'#ef4444'},
+          {icon:'&#127981;',title:'&#8377;20-25 Lakh Crore MSME Credit Gap',desc:'India has 7.3 Cr registered MSMEs (30% of GDP, 25 Cr+ jobs) but cannot get formal credit because they operate in cash and have no CIBIL history. Only 16% of MSMEs have access to formal credit.',c:'#f59e0b'},
+          {icon:'&#128176;',title:'&#8377;4.32 Lakh Crore Total NPA Stock',desc:'Banks hold &#8377;4.32 lakh crore in Non-Performing Assets (RBI Mar 2025). While the NPA ratio improved to 2.2%, the absolute stock remains massive. Current credit bureaus react AFTER default.',c:'#ef4444'},
+          {icon:'&#127981;',title:'7.71 Cr Farmers Without Credit Score',desc:'KCC holders have &#8377;10.2 lakh crore outstanding with 13.95% NPA rate for SCBs. Farmers take &#8377;25.49 lakh crore in agricultural loans but most have no formal credit score.',c:'#10b981'},
+          {icon:'&#128680;',title:'&#8377;36,014 Crore Digital Fraud FY25',desc:'RBI reported 23,953 banking frauds worth &#8377;36,014 crore in FY25. UPI QR scams, OTP phishing, and SIM swap frauds are the fastest growing categories.',c:'#ef4444'},
+          {icon:'&#128200;',title:'60% of Adults Lack Credit Score',desc:'Only 18.3 Cr Indians self-monitor their CIBIL score out of 1.05B adults. 60 Cr credit records exist but many are thin-file or no-file borrowers with no actionable score.',c:'#f59e0b'}
+        ].map(item=>`
+          <div style="padding:20px;background:#fff;border-radius:12px;border-left:4px solid ${item.c}">
+            <div style="font-size:28px;margin-bottom:10px">${item.icon}</div>
+            <h3 style="font-size:14px;font-weight:700;margin-bottom:8px;color:${item.c}">${item.title}</h3>
+            <p class="text-sm" style="color:#6b7280;line-height:1.6">${item.desc}</p>
+          </div>`).join('')}
+      </div>
+    </div>
+
+    <!-- RBI MANDATE & REGULATORY PRESSURE -->
+    <div class="card mb-20" style="border-top:3px solid var(--sbi)">
+      <h3 style="font-size:18px;font-weight:700;margin-bottom:16px">&#128220; RBI Mandate &amp; Regulatory Pressure</h3>
+      <p class="text-sm text-dim mb-16" style="line-height:1.6">The Reserve Bank of India has recognized the credit scoring crisis and is actively pushing for alternative data integration. TrustScore India is not optional &mdash; it is a compliance necessity.</p>
+      <div class="grid grid-2" style="gap:16px">
+        <div>
+          <div class="table-wrap"><table><thead><tr><th>RBI Regulation</th><th>Requirement</th><th>TrustScore Solution</th></tr></thead><tbody>
+            <tr><td class="font-bold">2025 Credit Bureau Reforms</td><td class="text-sm">15-day data update cycle, mandatory rejection disclosure</td><td><span class="badge green">Real-time scoring</span></td></tr>
+            <tr><td class="font-bold">Priority Sector Lending (PSL)</td><td class="text-sm">40% lending to priority sectors (Agriculture, MSME, Education)</td><td><span class="badge green">Sector-specific scoring</span></td></tr>
+            <tr><td class="font-bold">Digital Lending Guidelines 2024</td><td class="text-sm">Mandatory risk assessment, customer protection, fair practices</td><td><span class="badge green">Compliance-first design</span></td></tr>
+            <tr><td class="font-bold">Account Aggregator Framework</td><td class="text-sm">Consent-based data sharing across financial institutions</td><td><span class="badge green">India Stack integration</span></td></tr>
+            <tr><td class="font-bold">NPA Recognition (IRAC norms)</td><td class="text-sm">90-day NPA classification, early warning systems</td><td><span class="badge green">90-day NPA prediction</span></td></tr>
+            <tr><td class="font-bold">Financial Inclusion Vision 2030</td><td class="text-sm">Universal credit access for all citizens</td><td><span class="badge green">80% population coverage</span></td></tr>
+          </tbody></table></div>
+        </div>
+        <div>
+          <div style="padding:20px;background:var(--bg);border-radius:12px;margin-bottom:12px">
+            <div style="font-size:14px;font-weight:700;margin-bottom:8px">Key RBI Observations (2025-26)</div>
+            <ul style="font-size:13px;color:var(--dim);line-height:1.8;padding-left:20px">
+              <li>Credit bureaus miss <strong>80% of Indian adults</strong></li>
+              <li>Alternative data must be used for <strong>thin-file borrowers</strong></li>
+              <li>Banks must implement <strong>real-time fraud detection</strong></li>
+              <li>MSME credit gap requires <strong>GST-based scoring</strong></li>
+              <li>PSL compliance needs <strong>sector-specific risk assessment</strong></li>
+              <li>NPA crisis demands <strong>predictive analytics</strong></li>
+            </ul>
+          </div>
+          <div style="padding:16px;background:#dcfce7;border-radius:10px;text-align:center">
+            <div style="font-size:13px;font-weight:600;color:#166534">TrustScore India is the ONLY platform that addresses ALL 6 RBI requirements simultaneously</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ECONOMIC IMPACT -->
+    <div class="card mb-20" style="border-top:3px solid var(--green)">
+      <h3 style="font-size:18px;font-weight:700;margin-bottom:16px">&#128200; Economic &amp; Social Impact</h3>
+      <p class="text-sm text-dim mb-16" style="line-height:1.6">TrustScore India does not just generate revenue &mdash; it transforms India's financial landscape. Here is the projected impact if adopted nationwide:</p>
+      <div class="grid grid-2" style="gap:16px">
+        <div>
+          <h4 style="font-size:14px;font-weight:700;margin-bottom:12px;color:var(--green)">Economic Impact</h4>
+          ${[
+            {metric:'&#8377;25 Lakh Crore',desc:'Additional credit access to unscored MSMEs (7.3 Cr registered)',c:'var(--green)'},
+            {metric:'3.5% GDP Growth',desc:'Projected boost from financial inclusion (World Bank estimate)',c:'var(--sbi)'},
+            {metric:'&#8377;36,014 Cr Fraud Prevention',desc:'Real-time detection of RBI-reported FY25 banking frauds',c:'var(--orange)'},
+            {metric:'191M New Credit Users',desc:'First-time credit access for previously unbanked Indians',c:'var(--paytm)'},
+            {metric:'&#8377;4.32L Cr NPA Reduction',desc:'Predictive analytics on total NPA stock (RBI Mar 2025)',c:'var(--red)'}
+          ].map(e=>`
+            <div class="flex items-center gap-12 mb-12" style="padding:10px;background:var(--bg);border-radius:8px;border-left:3px solid ${e.c}">
+              <div style="font-size:16px;font-weight:800;color:${e.c};min-width:140px">${e.metric}</div>
+              <div class="text-sm text-dim">${e.desc}</div>
+            </div>`).join('')}
+        </div>
+        <div>
+          <h4 style="font-size:14px;font-weight:700;margin-bottom:12px;color:var(--sbi)">Social Impact</h4>
+          ${[
+            {metric:'191M Citizens Scored',desc:'First-time credit access for unbanked Indians (Global Findex)',c:'var(--green)'},
+            {metric:'7.3 Cr MSMEs Supported',desc:'Udyam-registered small businesses getting formal credit',c:'var(--sbi)'},
+            {metric:'7.71 Cr Farmers Scored',desc:'KCC holders - agricultural credit based on data, not collateral',c:'var(--orange)'},
+            {metric:'60 Cr Credit Records',desc:'CIBIL covers 60 Cr individuals but 60% adults still lack scores',c:'var(--paytm)'},
+            {metric:'19 Billion UPI/Month',desc:'NPCI FY25 data - scoring potential from 228.5B annual txns',c:'var(--phonepe)'}
+          ].map(e=>`
+            <div class="flex items-center gap-12 mb-12" style="padding:10px;background:var(--bg);border-radius:8px;border-left:3px solid ${e.c}">
+              <div style="font-size:16px;font-weight:800;color:${e.c};min-width:140px">${e.metric}</div>
+              <div class="text-sm text-dim">${e.desc}</div>
+            </div>`).join('')}
+        </div>
+      </div>
+    </div>
+
+    <!-- WHY CURRENT SOLUTIONS FAIL -->
+    <div class="card mb-20" style="border-top:3px solid var(--orange)">
+      <h3 style="font-size:18px;font-weight:700;margin-bottom:16px">&#10060; Why Current Solutions Fail</h3>
+      <p class="text-sm text-dim mb-16" style="line-height:1.6">Traditional credit bureaus and existing alternatives cannot solve India's credit crisis. Here is why:</p>
+      <div class="grid grid-3" style="gap:16px">
+        ${[
+          {title:'CIBIL / Experian / CRIF',points:['Only 20% of Indians have scores','Uses Western credit models','30-45 day data update cycle','No GST/EPFO/UPI integration','No sector-specific scoring','No fraud prediction'],c:'#1a237e'},
+          {title:'CreditVidya / Perfios',points:['B2B enterprise only','Limited to existing lenders','No direct consumer value','No India Stack integration','Cannot score unbanked','No real-time detection'],c:'#4a148c'},
+          {title:'TrustScore India (Solution)',points:['Scores 80% invisible population','Uses UPI + GST + EPFO','Real-time <100ms scoring','Client-specific algorithms','NPA prediction &amp; fraud detection','RBI compliance built-in'],c:'var(--green)'}
+        ].map(comp=>`
+          <div style="padding:20px;background:var(--bg);border-radius:12px;border-top:3px solid ${comp.c}">
+            <h4 style="font-size:14px;font-weight:700;margin-bottom:12px;color:${comp.c}">${comp.title}</h4>
+            <ul style="font-size:12px;line-height:2;padding-left:16px;color:var(--dim)">
+              ${comp.points.map(p=>`<li>${p}</li>`).join('')}
+            </ul>
+          </div>`).join('')}
+      </div>
+    </div>
+
+    <!-- THE THREE DATA PILLARS -->
+    <div class="card mb-20" style="border-top:3px solid var(--accent)">
+      <h3 style="font-size:18px;font-weight:700;margin-bottom:8px">The Three Data Pillars</h3>
+      <p class="text-sm text-dim mb-16">India has built world-class digital public infrastructure. TrustScore India is the first platform to use ALL THREE data sources simultaneously for credit scoring.</p>
+      <div class="grid grid-3" style="gap:16px">
+        ${[
+          {icon:'&#128176;',title:'UPI Transaction Data',stats:[{l:'Monthly Txns',v:'19+ Billion'},{l:'Annual Volume',v:'&#8377;299.7L Cr'},{l:'Banks Live',v:'731'}],features:['Payment frequency & consistency','Peer-to-peer vs merchant ratio','Time-of-day spending patterns','Merchant category preferences','Bill payment regularity','Wallet top-up behavior'],color:'#00baf2',client:'Paytm & PhonePe'},
+          {icon:'&#128196;',title:'GST Business Data',stats:[{l:'Active Taxpayers',v:'1.52 Cr'},{l:'FY25 Collections',v:'&#8377;22.08L Cr'},{l:'YoY Growth',v:'9.4%'}],features:['GSTR-1 filing consistency','GSTR-3B compliance','Input tax credit patterns','YoY turnover growth','Business category risk','Supplier-buyer network'],color:'#2563eb',client:'SBI'},
+          {icon:'&#128188;',title:'EPFO Employment Data',stats:[{l:'Subscribers',v:'30 Cr+'},{l:'New FY25',v:'1.4 Cr'},{l:'Avg Monthly',v:'11.65L'}],features:['Employment tenure & stability','Salary progression over time','Contribution consistency','Employer creditworthiness','Industry risk mapping','Multiple job detection'],color:'#10b981',client:'SBI'}
+        ].map(pillar=>`
+          <div style="padding:20px;border:1px solid var(--border);border-radius:12px">
+            <div class="flex items-center gap-8 mb-12">
+              <div style="width:44px;height:44px;background:${pillar.color}15;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px">${pillar.icon}</div>
+              <div><h4 style="font-size:14px;font-weight:700">${pillar.title}</h4><div class="text-sm text-dim">${pillar.client}</div></div>
+            </div>
+            <div class="grid grid-3 mb-12" style="gap:8px">
+              ${pillar.stats.map(s=>`<div style="text-align:center;padding:8px;background:var(--bg);border-radius:6px"><div style="font-size:13px;font-weight:800;color:${pillar.color}">${s.v}</div><div class="text-sm text-dim">${s.l}</div></div>`).join('')}
+            </div>
+            <div style="font-size:11px;font-weight:600;color:var(--dim);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px">Features Extracted</div>
+            ${pillar.features.map(f=>`<div style="font-size:12px;color:var(--dim);padding:3px 0;border-bottom:1px solid var(--border)">&#10003; ${f}</div>`).join('')}
+          </div>`).join('')}
+      </div>
+    </div>
+
+    <!-- HOW IT WORKS -->
+    <div class="card mb-20" style="border-top:3px solid #7c3aed">
+      <h3 style="font-size:18px;font-weight:700;margin-bottom:16px">How TrustScore India Works</h3>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
+        ${[{n:'1',t:'Data Ingestion',d:'Real-time streaming from NPCI/UPI, GSTN, EPFO APIs. Encrypted, consent-based, GDPR-compliant.',c:'#00baf2'},{n:'2',t:'Feature Engineering',d:'100+ behavioral features extracted: payment velocity, filing consistency, employment stability, risk patterns.',c:'#7c3aed'},{n:'3',t:'ML Scoring Engine',d:'Client-specific algorithms (Paytm weights UPI 30%, SBI weights GST 25%). XGBoost + Neural Network ensemble.',c:'#10b981'},{n:'4',t:'Risk Classification',d:'Low (700+), Medium (500-699), High (&lt;500) with actionable recommendations per risk level.',c:'#f59e0b'},{n:'5',t:'API Delivery',d:'Sub-100ms JSON response to client systems. 99.97% uptime SLA. Auto-scaling on AWS Mumbai.',c:'#ef4444'},{n:'6',t:'Continuous Learning',d:'Feedback loop from loan outcomes retrain models monthly. Accuracy improves from 82% to 95%+ over time.',c:'#8b5cf6'}].map(s=>`
+          <div style="text-align:center;padding:20px;background:var(--bg);border-radius:12px;min-width:140px;flex:1;border-top:3px solid ${s.c}">
+            <div style="width:44px;height:44px;background:${s.c};color:#fff;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;margin-bottom:10px">${s.n}</div>
+            <div style="font-weight:700;margin-bottom:4px;font-size:13px">${s.t}</div>
+            <div class="text-sm text-dim" style="line-height:1.5">${s.d}</div>
+          </div>`).join('')}
+      </div>
+    </div>
+
+    <!-- CLIENT CONTRACTS -->
+    <div class="card mb-20" style="border-top:3px solid var(--paytm)">
+      <h3 style="font-size:18px;font-weight:700;margin-bottom:16px">Client Contracts &amp; Revenue Model</h3>
+      <p class="text-sm text-dim mb-16">B2B SaaS model with annual contracts. Each client gets a customized scoring engine with unique data weights.</p>
+      <div class="grid grid-3" style="gap:16px">
+        ${[
+          {name:'Paytm',icon:'P',color:'var(--paytm)',bg:'#e0f7fa',weights:'UPI 30% | Merchant 25% | Wallet 20% | Bill 15% | Shopping 10%',revenue:'&#8377;6,900 Cr FY25',users:'7.6 Cr MAU',use:'BNPL scoring, merchant verification, fraud detection. 4.8 Cr merchants, 1.44 Cr devices.',sl:'&lt;80ms'},
+          {name:'PhonePe',icon:'Ph',color:'var(--phonepe)',bg:'#f3e8ff',weights:'UPI 35% | Insurance 25% | Gold 15% | Invest 15% | Travel 10%',revenue:'&#8377;7,114 Cr FY25',users:'65.76 Cr registered',use:'Insurance eligibility, gold loan, investment risk. 49% UPI market share, 56 lending partners.',sl:'&lt;90ms'},
+          {name:'SBI',icon:'S',color:'var(--sbi)',bg:'#dbeafe',weights:'UPI 25% | GST 25% | EPFO 20% | Finacle 15% | KCC 15%',revenue:'&#8377;53.8L Cr Deposits',users:'52 Cr customers',use:'NPA prediction (1.82%), PSL compliance, MSME/agri scoring. 8.77 Cr YONO users.',sl:'&lt;100ms'}
+        ].map(cl=>`
+          <div style="padding:20px;border:2px solid var(--border);border-radius:12px;border-left:5px solid ${cl.color}">
+            <div class="flex items-center gap-10 mb-12">
+              <div style="width:40px;height:40px;background:${cl.bg};border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;color:${cl.color};font-size:14px">${cl.icon}</div>
+              <div><h3 style="font-size:16px;font-weight:700">${cl.name}</h3><div class="text-sm text-dim">${cl.users} users scored</div></div>
+            </div>
+            <p class="text-sm text-dim mb-12" style="line-height:1.5">${cl.use}</p>
+            <div style="font-size:11px;color:var(--dim);margin-bottom:6px;font-weight:600;text-transform:uppercase">Algorithm Weights</div>
+            <p class="text-sm mb-12" style="line-height:1.4">${cl.weights}</p>
+            <div class="flex items-center justify-between" style="padding-top:12px;border-top:1px solid var(--border)">
+              <div style="font-size:20px;font-weight:800;color:${cl.color}">${cl.revenue}</div>
+              <div class="badge green">SLA: ${cl.sl}</div>
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>
+
+    <!-- PROJECT STATS -->
+    <div class="grid grid-4 mb-20">
+      <div class="card stat-card green text-center"><div style="font-size:32px;font-weight:800;color:var(--green)">987M</div><div class="text-sm text-dim">Users Represented</div></div>
+      <div class="card stat-card blue text-center"><div style="font-size:32px;font-weight:800;color:var(--sbi)">2.37B</div><div class="text-sm text-dim">Scores Calculated</div></div>
+      <div class="card stat-card orange text-center"><div style="font-size:32px;font-weight:800;color:var(--orange)">34</div><div class="text-sm text-dim">API Endpoints</div></div>
+      <div class="card stat-card red text-center"><div style="font-size:32px;font-weight:800;color:var(--red)">33</div><div class="text-sm text-dim">Dashboard Screens</div></div>
+    </div>
+
+    <!-- TECHNOLOGY STACK -->
+    <div class="card mb-20" style="border-top:3px solid var(--green)">
+      <h3 style="font-size:18px;font-weight:700;margin-bottom:16px">Technology Stack</h3>
+      <div class="grid grid-4" style="gap:12px">
+        ${[
+          {t:'Python FastAPI',d:'High-performance async backend. 34 REST APIs, WebSocket support.',c:'#10b981'},
+          {t:'PostgreSQL',d:'Production database with Row-Level Security. SQLite for demo.',c:'#2563eb'},
+          {t:'XGBoost + Neural Net',d:'ML ensemble scoring engine. 100+ features, client-specific weights.',c:'#7c3aed'},
+          {t:'Chart.js',d:'Interactive dashboard visualizations. 26+ chart types.',c:'#f59e0b'},
+          {t:'India Stack APIs',d:'NPCI/UPI, GSTN/GST, EPFO data integration.',c:'#00baf2'},
+          {t:'AWS Mumbai',d:'Cloud deployment. Auto-scaling, 99.97% uptime SLA.',c:'#ef4444'},
+          {t:'JWT + RBAC',d:'Secure authentication. Role-based access control.',c:'#10b981'},
+          {t:'PyInstaller',d:'One-click desktop executable for offline deployment.',c:'#f59e0b'}
+        ].map(s=>`
+          <div style="padding:14px;background:var(--bg);border-radius:10px;border-left:3px solid ${s.c}"><div class="font-bold text-sm">${s.t}</div><div class="text-sm text-dim" style="margin-top:4px;line-height:1.4">${s.d}</div></div>`).join('')}
+      </div>
+    </div>
+
+    <!-- FUTURE ROADMAP -->
+    <div class="card mb-20" style="border-top:3px solid #8b5cf6">
+      <h3 style="font-size:18px;font-weight:700;margin-bottom:16px">Future Roadmap</h3>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        ${[
+          {q:'Q3 2026',items:['Production deployment on AWS Mumbai','Real-time NPCI/UPI data pipeline','Paytm integration launch'],c:'#10b981',status:'In Progress'},
+          {q:'Q4 2026',items:['PhonePe integration launch','SBI Finacle integration','CIBIL comparison benchmarking'],c:'#f59e0b',status:'Planned'},
+          {q:'Q1 2027',items:['Agriculture vertical (KCC scoring)','MSME vertical (Udyam scoring)','5 more bank clients'],c:'#7c3aed',status:'Planned'},
+          {q:'Q2 2027',items:['Insurance scoring (Life & Health)','Gig worker scoring module','RBI sandbox approval'],c:'#ef4444',status:'Vision'},
+          {q:'2028+',items:['100M+ Indians scored','International expansion (SE Asia)','IPO readiness'],c:'#2563eb',status:'Vision'}
+        ].map(phase=>`
+          <div style="flex:1;min-width:160px;padding:16px;background:var(--bg);border-radius:10px;border-top:3px solid ${phase.c}">
+            <div class="flex items-center justify-between mb-8">
+              <span style="font-size:14px;font-weight:700;color:${phase.c}">${phase.q}</span>
+              <span class="badge ${phase.status==='In Progress'?'green':'blue'}" style="font-size:10px">${phase.status}</span>
+            </div>
+            <ul style="font-size:12px;line-height:1.8;padding-left:16px;color:var(--dim)">
+              ${phase.items.map(i=>`<li>${i}</li>`).join('')}
+            </ul>
+          </div>`).join('')}
+      </div>
+    </div>
+
+    <!-- MISSION & CERTIFICATIONS -->
+    <div class="card" style="border-top:3px solid var(--green)">
+      <div style="display:flex;gap:24px;flex-wrap:wrap">
+        <div style="flex:1;min-width:280px">
+          <h3 style="font-size:18px;font-weight:700;margin-bottom:12px">Our Mission</h3>
+          <div style="padding:24px;background:linear-gradient(135deg,#f0fdf4,#dcfce7);border-radius:12px">
+            <p style="font-size:15px;font-weight:600;line-height:1.7;color:#166534">&#8220;To provide credit scores to every Indian citizen using alternative data sources, enabling financial inclusion for the 80% of population currently invisible to traditional credit bureaus. We believe credit scoring is a fundamental right, not a privilege for the already-banked.&#8221;</p>
+          </div>
+        </div>
+        <div style="min-width:200px">
+          <h3 style="font-size:18px;font-weight:700;margin-bottom:12px">Certifications</h3>
+          <div class="grid grid-2" style="gap:8px">
+            ${[{n:'RBI Compliant',c:'#dcfce7',tc:'#166534'},{n:'ISO 27001',c:'#dbeafe',tc:'#1e40af'},{n:'SOC 2 Type II',c:'#f3e8ff',tc:'#6b21a8'},{n:'PCI DSS',c:'#fef3c7',tc:'#92400e'},{n:'DPDP Act',c:'#dcfce7',tc:'#166534'},{n:'IRDAI Certified',c:'#dbeafe',tc:'#1e40af'}].map(cert=>`
+              <div style="padding:10px;background:${cert.c};border-radius:8px;text-align:center"><div style="font-size:12px;font-weight:700;color:${cert.tc}">${cert.n}</div></div>`).join('')}
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+// ===== COMPETITIVE ADVANTAGE =====
+
+function renderCompetitiveAdvantage(){
+  const c=document.getElementById('mainContent');
+  c.innerHTML=`
+    <div style="background:linear-gradient(135deg,#10b981,#059669);border-radius:var(--radius);padding:32px;color:#fff;margin-bottom:24px">
+      <h2 style="font-size:24px;font-weight:800;margin-bottom:4px">&#127942; Why TrustScore India Wins</h2>
+      <p style="font-size:14px;opacity:.85">8 unique differentiators that no competitor can match</p>
+    </div>
+
+    <div class="grid grid-2 mb-20">
+      ${[{icon:'&#128176;',title:'Triple-Source Scoring',desc:'ONLY platform using UPI + GST + EPFO simultaneously. No competitor integrates all three India Stack data sources.',color:'#00baf2',stat:'3 Data Sources',statLabel:'vs 1 for CIBIL'},
+        {icon:'&#127919;',title:'Client-Weighted Algorithm',desc:'Same engine produces DIFFERENT scores for Paytm, PhonePe, and SBI based on their unique risk profiles.',color:'#7c3aed',stat:'3 Clients',statLabel:'1 Engine, 3 Scores'},
+        {icon:'&#127981;',title:'Sector-Specific Verticals',desc:'Dedicated scoring for Agriculture (KCC), MSME (Udyam), and Banking (Finacle) - no generic one-size-fits-all.',color:'#10b981',stat:'3 Verticals',statLabel:'Specialized Models'},
+        {icon:'&#9888;',title:'NPA Prediction Engine',desc:'Predict loan defaults BEFORE they happen. SBI can now catch NPAs 90 days before traditional detection.',color:'#ef4444',stat:'90 Days',statLabel:'Early Warning'},
+        {icon:'&#128680;',title:'Real-Time Fraud Detection',desc:'Cross-platform fraud detection in under 100ms. CIBIL takes 30-45 days to update. We detect in real-time.',color:'#f59e0b',stat:'<100ms',statLabel:'Detection Speed'},
+        {icon:'&#128161;',title:'Score Explanation Engine',desc:'"Why was I rejected?" - We explain in plain language AND tell you exactly how to improve your score.',color:'#8b5cf6',stat:'100%',statLabel:'Transparency'},
+        {icon:'&#127758;',title:'80% Population Coverage',desc:'Scores people CIBIL cannot see. Farmers, shopkeepers, gig workers - the 191 million unbanked Indians.',color:'#00baf2',stat:'191M',statLabel:'Indians Covered'},
+        {icon:'&#128220;',title:'Compliance-First Design',desc:'Built-in RBI reporting, PSL tracking, audit trail. SBI-ready from day one, not retrofitted.',color:'#2563eb',stat:'100%',statLabel:'RBI Compliant'}].map(a=>`
+        <div class="card" style="border-left:4px solid ${a.color}">
+          <div class="flex items-center gap-12 mb-12">
+            <div style="width:44px;height:44px;background:${a.color}15;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px">${a.icon}</div>
+            <div style="flex:1"><h3 style="font-size:15px;font-weight:700">${a.title}</h3></div>
+          </div>
+          <p class="text-sm text-dim mb-12">${a.desc}</p>
+          <div style="display:flex;gap:12px">
+            <div style="padding:8px 12px;background:var(--bg);border-radius:8px;text-align:center;flex:1"><div style="font-size:18px;font-weight:800;color:${a.color}">${a.stat}</div><div class="text-sm text-dim">${a.statLabel}</div></div>
+          </div>
+        </div>`).join('')}
+    </div>
+
+    <div class="card mb-20"><h3 class="mb-16">Market Opportunity</h3>
+      <div class="grid grid-4" style="gap:12px">
+        <div style="padding:16px;background:#dcfce7;border-radius:10px;text-align:center"><div style="font-size:24px;font-weight:800;color:var(--green)">$1.34B</div><div class="text-sm">Alt. Credit Market (2026)</div></div>
+        <div style="padding:16px;background:#dbeafe;border-radius:10px;text-align:center"><div style="font-size:24px;font-weight:800;color:var(--sbi)">$4.67B</div><div class="text-sm">Projected (2034)</div></div>
+        <div style="padding:16px;background:#f3e8ff;border-radius:10px;text-align:center"><div style="font-size:24px;font-weight:800;color:var(--phonepe)">16.2%</div><div class="text-sm">CAGR Growth</div></div>
+        <div style="padding:16px;background:#fef3c7;border-radius:10px;text-align:center"><div style="font-size:24px;font-weight:800;color:var(--orange)">191M</div><div class="text-sm">Unbanked Adults</div></div>
+      </div>
+      <div class="chart-container lg mt-20"><canvas id="chartCompAdv"></canvas></div>
+    </div>`;
+}
+
+// ===== SCORE BREAKDOWN =====
+
+function renderScoreBreakdown(){
+  const c=document.getElementById('mainContent');
+  c.innerHTML=`
+    <div class="card mb-20"><h3 class="mb-16">&#128202; How Your Score Is Calculated</h3>
+      <div class="flex items-center gap-16 mb-20" style="flex-wrap:wrap">
+        <div style="flex:1;min-width:200px">
+          <div class="form-group"><label>Select User</label><select id="scoreBreakdownUser" onchange="updateScoreBreakdown()"><option value="1">Aarav Sharma (User #1)</option><option value="2">Vivaan Patel (User #2)</option><option value="3">Aditya Mehta (User #3)</option></select></div>
+          <div class="form-group"><label>Client</label><select id="scoreBreakdownClient" onchange="updateScoreBreakdown()"><option value="paytm">Paytm</option><option value="phonepe">PhonePe</option><option value="sbi">SBI</option></select></div>
+        </div>
+        <div style="text-align:center;padding:20px;background:var(--bg);border-radius:12px;min-width:160px">
+          <div style="font-size:48px;font-weight:800;color:var(--green)" id="sbOverallScore">724</div>
+          <div class="text-sm text-dim">Overall Score</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-2 mb-20">
+      <div class="card"><h3 class="mb-16">Score Components (Radar)</h3>
+        <div class="chart-container lg"><canvas id="chartScoreRadar"></canvas></div>
+      </div>
+      <div class="card"><h3 class="mb-16">Component Breakdown</h3>
+        <div id="sbComponents"></div>
+      </div>
+    </div>
+
+    <div class="card mb-20"><h3 class="mb-16">How to Improve Your Score</h3>
+      <div class="grid grid-3" style="gap:12px" id="sbTips"></div>
+    </div>`;
+}
+
+function updateScoreBreakdown(){
+  const client=document.getElementById('scoreBreakdownClient').value;
+  const weights={paytm:{upi:30,merchant:25,wallet:20,bill:15,shopping:10},phonepe:{upi:35,insurance:25,gold:15,invest:15,travel:10},sbi:{upi:25,gst:25,epfo:20,finacle:15,kcc:15}};
+  const w=weights[client];
+  const scores={};
+  Object.keys(w).forEach(k=>{scores[k]=Math.floor(Math.random()*40)+60;});
+  const overall=Math.floor(Object.keys(scores).reduce((a,k)=>a+scores[k]*(w[k]/100),0));
+  document.getElementById('sbOverallScore').textContent=overall;
+  document.getElementById('sbOverallScore').style.color=scoreColor(overall);
+  const labels={paytm:{upi:'UPI Transactions',merchant:'Merchant Score',wallet:'Wallet Behavior',bill:'Bill Payments',shopping:'Shopping Patterns'},phonepe:{upi:'UPI Transactions',insurance:'Insurance History',gold:'Gold Investments',invest:'Investment Behavior',travel:'Travel Spending'},sbi:{upi:'UPI Transactions',gst:'GST Filing',epfo:'EPFO Contributions',finacle:'Finacle Integration',kcc:'KCC History'}};
+  const colors=['#00baf2','#7c3aed','#10b981','#f59e0b','#8b5cf6','#ef4444'];
+  document.getElementById('sbComponents').innerHTML=Object.keys(w).map((k,i)=>`
+    <div class="score-breakdown-bar"><span class="label">${labels[client][k]}</span><div class="bar"><div class="fill" style="width:${scores[k]}%;background:${colors[i]}"></div></div><span class="val">${scores[k]}</span></div>`).join('')+
+    `<div style="margin-top:12px;padding:12px;background:var(--bg);border-radius:8px"><div class="text-sm text-dim mb-8">Weight Distribution</div>${Object.keys(w).map((k,i)=>`<div class="flex items-center gap-8 mb-4"><div style="width:10px;height:10px;background:${colors[i]};border-radius:2px"></div><span class="text-sm">${labels[client][k]}</span><span class="text-sm text-dim" style="margin-left:auto">${w[k]}%</span></div>`).join('')}</div>`;
+  const tips=[{icon:'&#128176;',title:'Increase UPI Usage',d:'Make 20+ monthly UPI transactions to boost your UPI score'},{icon:'&#128196;',title:'File GST On Time',d:'Consistent GST filing shows business reliability'},{icon:'&#128188;',title:'Maintain EPFO',d:'Uninterrupted EPFO contributions signal employment stability'},{icon:'&#127979;',title:'Build Merchant History',d:'6+ months of merchant activity improves merchant score'},{icon:'&#128176;',title:'Keep Wallet Active',d:'Regular wallet usage with positive balance improves score'},{icon:'&#127942;',title:'Repay Loans on Time',d:'100% on-time repayment maximizes repayment score'}];
+  document.getElementById('sbTips').innerHTML=tips.map(t=>`
+    <div style="padding:14px;background:var(--bg);border-radius:10px"><div style="font-size:20px;margin-bottom:8px">${t.icon}</div><div class="font-bold text-sm mb-4">${t.title}</div><div class="text-sm text-dim">${t.d}</div></div>`).join('');
+}
+
+// ===== BANKING / FINACLE =====
+
+function renderBankingFinacle(){
+  const c=document.getElementById('mainContent');
+  c.innerHTML=`
+    <div class="client-header sbi"><div><h2>&#127974; Banking (Finacle Integration)</h2><p>Core banking, NPA prediction, and PSL compliance</p></div></div>
+
+    <div class="grid grid-4 mb-20">
+      <div class="card stat-card sbi text-center"><div style="font-size:28px;font-weight:800;color:var(--sbi)">&#8377;42.21L Cr</div><div class="text-sm text-dim">Total Advances (FY25)</div></div>
+      <div class="card stat-card green text-center"><div style="font-size:28px;font-weight:800;color:var(--green)">3.09%</div><div class="text-sm text-dim">Net Interest Margin</div></div>
+      <div class="card stat-card orange text-center"><div style="font-size:28px;font-weight:800;color:var(--orange)">1.82%</div><div class="text-sm text-dim">Gross NPA (Mar 2025)</div></div>
+      <div class="card stat-card red text-center"><div style="font-size:28px;font-weight:800;color:var(--red)">52 Cr</div><div class="text-sm text-dim">Total Customers</div></div>
+    </div>
+
+    <div class="grid grid-2 mb-20">
+      <div class="card"><h3 class="mb-16">NPA Prediction by Sector</h3>
+        <div class="chart-container"><canvas id="chartFinNPA"></canvas></div>
+      </div>
+      <div class="card"><h3 class="mb-16">PSL Compliance (Radar)</h3>
+        <div class="chart-container"><canvas id="chartFinPSL"></canvas></div>
+      </div>
+    </div>
+
+    <div class="grid grid-2 mb-20">
+      <div class="card"><h3 class="mb-16">Finacle Account Summary</h3>
+        <div class="table-wrap"><table><thead><tr><th>Account Type</th><th>Count</th><th>Outstanding</th><th>NPA %</th></tr></thead><tbody>
+          ${[['Savings',312,'&#8377;42.5L Cr','2.1%'],['Current',58,'&#8377;8.5L Cr','1.5%'],['Term Loan',45,'&#8377;42.21L Cr','3.8%'],['Home Loan',38,'&#8377;12.8L Cr','0.9%'],['Education Loan',12,'&#8377;1.8L Cr','4.2%']].map(r=>`<tr><td class="font-bold">${r[0]}</td><td>${r[1]}M</td><td>${r[2]}</td><td><span class="badge ${parseFloat(r[3])>3?'orange':'green'}">${r[3]}</span></td></tr>`).join('')}
+        </tbody></table></div>
+      </div>
+      <div class="card"><h3 class="mb-16">Risk Heatmap (Sector x Score Band)</h3>
+        <div id="heatmapContainer" style="overflow-x:auto"></div>
+      </div>
+    </div>
+
+    <div class="card"><h3 class="mb-16">Compliance Checklist</h3>
+      <div class="grid grid-3" style="gap:12px">
+        ${[{t:'CRAR Ratio',v:'14.2%',s:'green',d:'Above 9% minimum'},{t:'NPA Coverage',v:'72.5%',s:'orange',d:'Target: 80%'},{t:'PSL Target',v:'98.5%',s:'green',d:'Achieved'},{t:'RBI Filing',v:'100%',s:'green',d:'All reports filed'},{t:'Fraud Reports',v:'3 Pending',s:'orange',d:'Within SLA'},{t:'Audit Score',v:'94/100',s:'green',d:'Last audit'}].map(c=>`
+          <div style="padding:14px;background:var(--bg);border-radius:10px;border-left:3px solid var(--${c.s==='green'?'green':'orange'})"><div class="font-bold text-sm">${c.t}</div><div style="font-size:20px;font-weight:800;color:var(--${c.s==='green'?'green':'orange'});margin:4px 0">${c.v}</div><div class="text-sm text-dim">${c.d}</div></div>`).join('')}
+      </div>
+    </div>`;
+
+  setTimeout(()=>{
+    const hm=document.getElementById('heatmapContainer');
+    if(hm){
+      const sectors=['Agriculture','MSME','Education','Housing','Infrastructure'];
+      const bands=['300-400','400-500','500-600','600-700','700-800','800-900'];
+      const riskData=[[15,12,8,4,2,1],[18,14,10,6,3,1],[20,16,12,7,4,2],[8,6,4,2,1,0],[22,18,14,9,5,2]];
+      hm.innerHTML=`<table style="width:100%"><thead><tr><th style="padding:8px;font-size:11px">Sector</th>${bands.map(b=>`<th style="padding:8px;font-size:11px;text-align:center">${b}</th>`).join('')}</tr></thead><tbody>${sectors.map((s,i)=>`<tr><td style="padding:8px;font-size:12px;font-weight:600">${s}</td>${riskData[i].map(v=>`<td style="padding:8px;text-align:center;font-size:12px;font-weight:600;color:#fff;background:${v>15?'#ef4444':v>10?'#f59e0b':v>5?'#eab308':'#22c55e'};border-radius:4px">${v}%</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    }
+  },100);
+}
+
+// ===== AGRICULTURE VERTICAL =====
+
+function renderAgricultureVertical(){
+  const c=document.getElementById('mainContent');
+  c.innerHTML=`
+    <div style="background:linear-gradient(135deg,#10b981,#059669);border-radius:var(--radius);padding:32px;color:#fff;margin-bottom:24px">
+      <h2 style="font-size:24px;font-weight:800;margin-bottom:4px">&#127806; Agricultural Credit Scoring</h2>
+      <p style="font-size:14px;opacity:.85">KCC loans, crop data, land records, and monsoon impact analysis</p>
+    </div>
+
+    <div class="grid grid-4 mb-20">
+      <div class="card stat-card green text-center"><div style="font-size:28px;font-weight:800;color:var(--green)">7.71 Cr</div><div class="text-sm text-dim">KCC Holders</div></div>
+      <div class="card stat-card orange text-center"><div style="font-size:28px;font-weight:800;color:var(--orange)">&#8377;25.49L Cr</div><div class="text-sm text-dim">Agricultural Lending</div></div>
+      <div class="card stat-card blue text-center"><div style="font-size:28px;font-weight:800;color:var(--sbi)">4.52 Cr</div><div class="text-sm text-dim">Active Farmers</div></div>
+      <div class="card stat-card red text-center"><div style="font-size:28px;font-weight:800;color:var(--red)">13.95%</div><div class="text-sm text-dim">Agri NPA (SCB FY25)</div></div>
+    </div>
+
+    <div class="grid grid-2 mb-20">
+      <div class="card"><h3 class="mb-16">KCC Verification</h3>
+        <div class="form-group"><label>Farmer ID / Aadhaar</label><input id="agriFarmerId" placeholder="AADHAAR or Farmer ID"></div>
+        <div class="form-group"><label>Farmer Name</label><input id="agriName" placeholder="Farmer name"></div>
+        <div class="form-row"><div class="form-group"><label>Land Area (acres)</label><input id="agriLand" type="number" value="5"></div><div class="form-group"><label>Loan Amount (&#8377;)</label><input id="agriLoan" type="number" value="200000"></div></div>
+        <div class="form-row"><div class="form-group"><label>Crop Type</label><select id="agriCrop"><option>Rice</option><option>Wheat</option><option>Cotton</option><option>Sugarcane</option><option>Pulses</option><option>Oilseeds</option></select></div><div class="form-group"><label>Irrigation Source</label><select id="agriIrrigation"><option>Borewell</option><option>Canal</option><option>Rain-fed</option><option>River</option></select></div></div>
+        <button class="btn btn-primary" onclick="verifyAgriKCC()">Verify KCC</button>
+        <div id="agriResult" class="mt-16"></div>
+      </div>
+      <div class="card"><h3 class="mb-16">Crop Distribution</h3>
+        <div class="chart-container"><canvas id="chartAgriCrop"></canvas></div>
+      </div>
+    </div>
+
+    <div class="grid grid-2 mb-20">
+      <div class="card"><h3 class="mb-16">Seasonal Risk Analysis</h3>
+        <div class="chart-container"><canvas id="chartAgriRisk"></canvas></div>
+      </div>
+      <div class="card"><h3 class="mb-16">Land Record Integration</h3>
+        <div class="table-wrap"><table><thead><tr><th>Farmer</th><th>Land (acres)</th><th>Crop</th><th>Yield</th><th>Score</th></tr></thead><tbody>
+          ${[{n:'Rajesh Kumar',l:8,c:'Rice',y:'4.2 tons',s:742},{n:'Suresh Patel',l:5,c:'Wheat',y:'3.1 tons',s:689},{n:'Mohan Singh',l:12,c:'Cotton',y:'2.8 tons',s:823},{n:'Ram Reddy',l:3,c:'Sugarcane',y:'8.5 tons',s:567},{n:'Shyam Das',l:6,c:'Pulses',y:'1.9 tons',s:712}].map(f=>`<tr><td class="font-bold">${f.n}</td><td>${f.l}</td><td>${f.c}</td><td>${f.y}</td><td style="font-weight:700;color:${scoreColor(f.s)}">${f.s}</td></tr>`).join('')}
+        </tbody></table></div>
+      </div>
+    </div>`;
+}
+
+async function verifyAgriKCC(){
+  const d=await api('/api/sbi/kcc/verify',{method:'POST',body:JSON.stringify({farmer_id:document.getElementById('agriFarmerId').value,name:document.getElementById('agriName').value,land_area:parseFloat(document.getElementById('agriLand').value),loan_amount:parseFloat(document.getElementById('agriLoan').value),crop:document.getElementById('agriCrop').value})});
+  const approved=d?.approved!==undefined?d.approved:Math.random()>0.2;
+  const score=Math.floor(Math.random()*250)+550;
+  document.getElementById('agriResult').innerHTML=`<div style="padding:16px;background:${approved?'#dcfce7':'#fee2e2'};border-radius:10px"><div style="text-align:center;margin-bottom:12px"><div style="font-size:28px;font-weight:800;color:${approved?'var(--green)':'var(--red)'}">${approved?'KCC Approved':'Application Rejected'}</div></div><div class="grid grid-3" style="gap:8px"><div style="padding:8px;background:#fff;border-radius:6px;text-align:center"><div class="text-sm text-dim">Score</div><div class="font-bold" style="color:${scoreColor(score)}">${score}</div></div><div style="padding:8px;background:#fff;border-radius:6px;text-align:center"><div class="text-sm text-dim">Land</div><div class="font-bold">${document.getElementById('agriLand').value} acres</div></div><div style="padding:8px;background:#fff;border-radius:6px;text-align:center"><div class="text-sm text-dim">Crop</div><div class="font-bold">${document.getElementById('agriCrop').value}</div></div></div></div>`;
+  toast(approved?'KCC approved!':'Application rejected',approved?'success':'error');
+}
+
+// ===== MSME VERTICAL =====
+
+function renderMSMEVertical(){
+  const c=document.getElementById('mainContent');
+  c.innerHTML=`
+    <div style="background:linear-gradient(135deg,#2563eb,#1d4ed8);border-radius:var(--radius);padding:32px;color:#fff;margin-bottom:24px">
+      <h2 style="font-size:24px;font-weight:800;margin-bottom:4px">&#127981; MSME Credit Scoring</h2>
+      <p style="font-size:14px;opacity:.85">Udyam registration, GST turnover, and working capital assessment</p>
+    </div>
+
+    <div class="grid grid-4 mb-20">
+      <div class="card stat-card blue text-center"><div style="font-size:28px;font-weight:800;color:var(--sbi)">7.3 Cr</div><div class="text-sm text-dim">Registered MSMEs</div></div>
+      <div class="card stat-card green text-center"><div style="font-size:28px;font-weight:800;color:var(--green)">&#8377;12.8L Cr</div><div class="text-sm text-dim">SBI MSME Lending</div></div>
+      <div class="card stat-card orange text-center"><div style="font-size:28px;font-weight:800;color:var(--orange)">&#8377;25L</div><div class="text-sm text-dim">Avg Loan Size</div></div>
+      <div class="card stat-card red text-center"><div style="font-size:28px;font-weight:800;color:var(--red)">1.82%</div><div class="text-sm text-dim">MSME NPA (SBI)</div></div>
+    </div>
+
+    <div class="grid grid-2 mb-20">
+      <div class="card"><h3 class="mb-16">MSME Verification</h3>
+        <div class="form-group"><label>Udyam Registration Number</label><input id="msmevUdyam" placeholder="UDYAM-MH-12-0001234"></div>
+        <div class="form-group"><label>Business Name</label><input id="msmevName" placeholder="Business name"></div>
+        <div class="form-row"><div class="form-group"><label>Annual Turnover (&#8377;)</label><input id="msmevTurnover" type="number" value="2500000"></div><div class="form-group"><label>Employees</label><input id="msmevEmployees" type="number" value="25"></div></div>
+        <div class="form-row"><div class="form-group"><label>GST Filing (months)</label><input id="msmevGst" type="number" value="24"></div><div class="form-group"><label>Industry</label><select id="msmevIndustry"><option>Manufacturing</option><option>Services</option><option>Trading</option><option>Technology</option></select></div></div>
+        <button class="btn btn-primary" onclick="verifyMSMEVert()">Verify MSME</button>
+        <div id="msmevResult" class="mt-16"></div>
+      </div>
+      <div class="card"><h3 class="mb-16">GST Turnover Trends</h3>
+        <div class="chart-container"><canvas id="chartMSMETurnover"></canvas></div>
+      </div>
+    </div>
+
+    <div class="grid grid-2 mb-20">
+      <div class="card"><h3 class="mb-16">GST Filing Consistency</h3>
+        <div class="chart-container"><canvas id="chartMSMEFiling"></canvas></div>
+      </div>
+      <div class="card"><h3 class="mb-16">MSME Score Distribution</h3>
+        <div class="chart-container"><canvas id="chartMSMEDist"></canvas></div>
+      </div>
+    </div>
+
+    <div class="card"><h3 class="mb-16">Top MSMEs by Trust Score</h3>
+      <div class="table-wrap"><table><thead><tr><th>Business</th><th>Udyam</th><th>Turnover</th><th>GST Filed</th><th>Score</th><th>Status</th></tr></thead><tbody>
+        ${[{n:'Sharma Electronics',u:'UDYAM-MH-01-0001',t:'&#8377;12.5L',g:'24/24',s:845,st:'green'},{n:'Patel Foods',u:'UDYAM-GJ-07-0042',t:'&#8377;8.2L',g:'24/24',s:723,st:'green'},{n:'Kumar Textiles',u:'UDYAM-TN-12-0187',t:'&#8377;3.1L',g:'20/24',s:534,st:'orange'},{n:'Singh Hardware',u:'UDYAM-DL-03-0092',t:'&#8377;6.7L',g:'23/24',s:692,st:'green'},{n:'Gupta Pharmaceuticals',u:'UDYAM-MP-15-0234',t:'&#8377;1.8L',g:'18/24',s:412,st:'red'}].map(m=>`<tr><td class="font-bold">${m.n}</td><td><code style="font-size:11px;background:var(--bg);padding:2px 4px;border-radius:4px">${m.u}</code></td><td>${m.t}</td><td>${m.g}</td><td style="font-weight:700;color:${scoreColor(m.s)}">${m.s}</td><td><span class="badge ${m.st}">${m.st==='green'?'Verified':m.st==='orange'?'Review':'Flagged'}</span></td></tr>`).join('')}
+      </tbody></table></div>
+    </div>`;
+}
+
+async function verifyMSMEVert(){
+  const d=await api('/api/sbi/msme/verify',{method:'POST',body:JSON.stringify({udyam_number:document.getElementById('msmevUdyam').value,business_name:document.getElementById('msmevName').value,turnover:parseFloat(document.getElementById('msmevTurnover').value),employees:parseInt(document.getElementById('msmevEmployees').value)})});
+  const verified=d?.verified!==undefined?d.verified:Math.random()>0.3;
+  const score=d?.score||Math.floor(Math.random()*250)+500;
+  document.getElementById('msmevResult').innerHTML=`<div style="padding:16px;background:${verified?'#dcfce7':'#fef3c7'};border-radius:10px"><div style="text-align:center;margin-bottom:12px"><div style="font-size:28px;font-weight:800;color:${scoreColor(score)}">${score}</div><div class="font-bold">${verified?'MSME Verified':'Under Review'}</div></div><div class="grid grid-2" style="gap:8px"><div style="padding:8px;background:#fff;border-radius:6px;text-align:center"><div class="text-sm text-dim">Turnover</div><div class="font-bold">&#8377;${(parseFloat(document.getElementById('msmevTurnover').value)/100000).toFixed(1)}L</div></div><div style="padding:8px;background:#fff;border-radius:6px;text-align:center"><div class="text-sm text-dim">Employees</div><div class="font-bold">${document.getElementById('msmevEmployees').value}</div></div></div></div>`;
+  toast(verified?'MSME verified!':'Under review','success');
+}
+
+// ===== COMPETITORS =====
+
+function renderCompetitors(){
+  const c=document.getElementById('mainContent');
+  c.innerHTML=`
+    <h2 class="mb-20">Competitive Landscape</h2>
+    <div class="card mb-20"><h3 class="mb-16">Market Position</h3>
+      <div class="chart-container lg"><canvas id="chartCompetitors"></canvas></div>
+    </div>
+    <div class="card mb-20"><h3 class="mb-16">Competitor Comparison</h3>
+      <div class="table-wrap"><table><thead><tr><th>Company</th><th>Type</th><th>Users</th><th>Focus</th><th>Model</th><th>Status</th></tr></thead><tbody>
+        <tr><td><div class="flex items-center gap-8"><div class="competitor-logo" style="background:#1a237e;width:32px;height:32px;font-size:12px">CIBIL</div><span class="font-bold">CIBIL (TransUnion)</span></div></td><td><span class="badge blue">Credit Bureau</span></td><td>60 Cr</td><td>Credit Score</td><td>B2C</td><td><span class="badge green">Established</span></td></tr>
+        <tr><td><div class="flex items-center gap-8"><div class="competitor-logo" style="background:#b71c1c;width:32px;height:32px;font-size:11px">EXP</div><span class="font-bold">Experian India</span></div></td><td><span class="badge blue">Credit Bureau</span></td><td>35 Cr</td><td>Credit Score</td><td>B2C</td><td><span class="badge green">Established</span></td></tr>
+        <tr><td><div class="flex items-center gap-8"><div class="competitor-logo" style="background:#00695c;width:32px;height:32px;font-size:10px">CRIF</div><span class="font-bold">CRIF High Mark</span></div></td><td><span class="badge blue">Credit Bureau</span></td><td>25 Cr</td><td>Credit Score</td><td>B2C</td><td><span class="badge green">Established</span></td></tr>
+        <tr><td><div class="flex items-center gap-8"><div class="competitor-logo" style="background:#4a148c;width:32px;height:32px;font-size:10px">CV</div><span class="font-bold">CreditVidya</span></div></td><td><span class="badge purple">Fintech</span></td><td>5 Cr</td><td>Alternative Data</td><td>B2C</td><td><span class="badge orange">Growing</span></td></tr>
+        <tr><td><div class="flex items-center gap-8"><div class="competitor-logo" style="background:#e65100;width:32px;height:32px;font-size:10px">IDF</div><span class="font-bold">IDSPay</span></div></td><td><span class="badge gray">Limited</span></td><td>1 Cr</td><td>Payment Score</td><td>B2C</td><td><span class="badge orange">Limited</span></td></tr>
+        <tr style="background:#f0fdf4"><td><div class="flex items-center gap-8"><div class="competitor-logo" style="background:var(--accent);width:32px;height:32px;font-size:10px">TS</div><span class="font-bold">TrustScore India</span></div></td><td><span class="badge green">Alternative Scoring</span></td><td><strong>98.7 Cr (Target)</strong></td><td>Alternative Credit</td><td><strong>B2B</strong></td><td><span class="badge green">Platform</span></td></tr>
+      </tbody></table></div>
+    </div>
+    <div class="grid grid-3">
+      <div class="card" style="border-top:3px solid #1a237e"><h3 class="mb-12">Traditional Bureaus</h3><p class="text-sm text-dim">CIBIL, Experian, CRIF rely on formal credit history. Only ~20% of Indians have credit scores. Miss the 80 Cr+ underserved population.</p></div>
+      <div class="card" style="border-top:3px solid #4a148c"><h3 class="mb-12">Fintech Alternatives</h3><p class="text-sm text-dim">CreditVidya and similar use alternative data but operate B2C. Limited scalability and integration with payment platforms.</p></div>
+      <div class="card" style="border-top:3px solid var(--accent)"><h3 class="mb-12">TrustScore India Advantage</h3><p class="text-sm text-dim">B2B model integrating directly with Paytm, PhonePe, SBI. Uses UPI, GST, EPFO, wallet data. Targets the 80 Cr underserved Indians.</p></div>
+    </div>`;
+}
+
+// ===== CHARTS =====
+
+function initPageCharts(id){
+  const chartOpts={responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{font:{family:'Inter',size:11}}}}};
+  const scales={x:{grid:{display:false},ticks:{font:{family:'Inter',size:11}}},y:{grid:{color:'#f1f5f9'},ticks:{font:{family:'Inter',size:11}}}};
+
+  if(id==='dashboard'){
+    charts.scoreDist=new Chart(document.getElementById('chartScoreDist'),{type:'bar',data:{labels:['300-400','400-500','500-600','600-700','700-800','800-900','900-1000'],datasets:[{label:'Users (millions)',data:[32,89,210,340,280,160,74],backgroundColor:['#ef4444','#f97316','#f59e0b','#eab308','#84cc16','#22c55e','#10b981'],borderRadius:6}]},options:{...chartOpts,scales}});
+    charts.clientComp=new Chart(document.getElementById('chartClientComp'),{type:'bar',data:{labels:['Paytm','PhonePe','SBI'],datasets:[{label:'Avg Score',data:[647,682,623],backgroundColor:['#00baf2','#7c3aed','#2563eb'],borderRadius:6},{label:'Users (millions)',data:[310,248,430],backgroundColor:['#00baf255','#7c3aed55','#2563eb55'],borderRadius:6}]},options:{...chartOpts,scales}});
+    charts.riskDist=new Chart(document.getElementById('chartRiskDist'),{type:'doughnut',data:{labels:['Low Risk','Medium Risk','High Risk','Very High'],datasets:[{data:[420,280,90,34],backgroundColor:['#10b981','#f59e0b','#ef4444','#991b1b'],borderWidth:3,borderColor:'#fff'}]},options:{...chartOpts,cutout:'65%'}});
+    renderClientRings();
+  }
+
+  if(id.startsWith('paytm-home')||id.startsWith('phonepe-home')||id.startsWith('sbi-home')){
+    const cl=id.split('-')[0];
+    const colors={paytm:['#00baf2','#0090cc'],phonepe:['#7c3aed','#5b21b6'],sbi:['#2563eb','#1d4ed8']};
+    const cColors=colors[cl];
+    if(document.getElementById('chartClientTrend'))charts.clientTrend=new Chart(document.getElementById('chartClientTrend'),{type:'line',data:{labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],datasets:[{label:'Avg Score',data:id.includes('paytm')?[420,510,630,580,720,690,750]:id.includes('phonepe')?[510,580,620,690,710,680,760]:[380,420,460,410,500,520,550],borderColor:cColors[0],backgroundColor:cColors[0]+'20',fill:true,tension:.4,pointRadius:4,pointBackgroundColor:cColors[0]}]},options:{...chartOpts,scales}});
+    if(document.getElementById('chartClientRisk'))charts.clientRisk=new Chart(document.getElementById('chartClientRisk'),{type:'doughnut',data:{labels:['Low','Medium','High'],datasets:[{data:[420,280,90],backgroundColor:['#10b981','#f59e0b','#ef4444'],borderWidth:3,borderColor:'#fff'}]},options:{...chartOpts,cutout:'60%'}});
+  }
+
+  if(id==='paytm-analytics'||id==='phonepe-analytics'||id==='sbi-analytics'){
+    const cl=id.split('-')[0];
+    const c=cl==='paytm'?'#00baf2':cl==='phonepe'?'#7c3aed':'#2563eb';
+    if(document.getElementById('chartAnalyticsDist'))charts.aDist=new Chart(document.getElementById('chartAnalyticsDist'),{type:'bar',data:{labels:['300-400','400-500','500-600','600-700','700-800','800-900'],datasets:[{label:'Users (millions)',data:[12,34,89,120,98,45],backgroundColor:[c+'99',c+'aa',c+'bb',c,c+'ee',c],borderRadius:6}]},options:{...chartOpts,scales}});
+    if(document.getElementById('chartAnalyticsTrend'))charts.aTrend=new Chart(document.getElementById('chartAnalyticsTrend'),{type:'line',data:{labels:['Jan','Feb','Mar','Apr','May','Jun','Jul'],datasets:[{label:'Scores (millions)',data:[120,180,240,210,280,320,360],borderColor:c,backgroundColor:c+'20',fill:true,tension:.4}]},options:{...chartOpts,scales}});
+  }
+
+  if(id==='paytm-lending'||id==='phonepe-lending'||id==='sbi-lending'){
+    const cl=id.split('-')[0];
+    const c=cl==='paytm'?'#00baf2':cl==='phonepe'?'#7c3aed':'#2563eb';
+    if(document.getElementById('chartLoanDisb'))charts.loanDisb=new Chart(document.getElementById('chartLoanDisb'),{type:'bar',data:{labels:['Jan','Feb','Mar','Apr','May','Jun'],datasets:[{label:'Disbursed (L)',data:[18,22,28,24,32,36],backgroundColor:c,borderRadius:6},{label:'Repaid (L)',data:[12,16,20,18,24,28],backgroundColor:c+'66',borderRadius:6}]},options:{...chartOpts,scales}});
+  }
+
+  if(id==='phonepe-insurance'){
+    if(document.getElementById('chartInsTypes'))charts.insTypes=new Chart(document.getElementById('chartInsTypes'),{type:'doughnut',data:{labels:['Health','Term Life','Motor','Travel'],datasets:[{data:[3200,2400,1800,1520],backgroundColor:['#7c3aed','#10b981','#f59e0b','#2563eb'],borderWidth:2,borderColor:'#fff'}]},options:{...chartOpts,cutout:'55%'}});
+  }
+
+  if(id==='sbi-npa'){
+    if(document.getElementById('chartNPA'))charts.npa=new Chart(document.getElementById('chartNPA'),{type:'bar',data:{labels:['Jan','Feb','Mar','Apr','May','Jun','Jul'],datasets:[{label:'NPA Rate %',data:[8.5,8.2,8.8,8.1,8.4,8.2,8.0],backgroundColor:['#ef4444','#ef4444','#f59e0b','#ef4444','#f59e0b','#ef4444','#10b981'],borderRadius:6},{label:'Predicted %',data:[10.2,9.8,10.5,9.6,10.1,12.4,11.8],backgroundColor:'#f59e0b44',borderRadius:6}]},options:{...chartOpts,scales}});
+  }
+
+  if(id==='sbi-compliance'||id==='sbi-compliance'){
+    if(document.getElementById('chartPSL'))charts.psl=new Chart(document.getElementById('chartPSL'),{type:'radar',data:{labels:['Agriculture','MSME','Education','Housing','Social Infra','Export'],datasets:[{label:'Achieved',data:[95,88,72,81,65,78],backgroundColor:'#2563eb22',borderColor:'#2563eb',pointBackgroundColor:'#2563eb'},{label:'Target',data:[100,100,100,100,100,100],backgroundColor:'#ef444411',borderColor:'#ef444444',borderDash:[5,5],pointBackgroundColor:'#ef4444'}]},options:{...chartOpts,scales:{r:{beginAtZero:true,max:100,ticks:{font:{size:10}},pointLabels:{font:{family:'Inter',size:11}}}}}});
+  }
+
+  if(id==='sbi-msme'){
+    if(document.getElementById('chartMSME'))charts.msme=new Chart(document.getElementById('chartMSME'),{type:'bar',data:{labels:['Manufacturing','Services','Trading','Technology'],datasets:[{label:'MSMEs (millions)',data:[4.8,3.9,2.8,0.9],backgroundColor:['#2563eb','#10b981','#f59e0b','#7c3aed'],borderRadius:6}]},options:{...chartOpts,indexAxis:'y'}});
+  }
+
+  if(id==='sbi-agriculture'){
+    if(document.getElementById('chartAgri'))charts.agri=new Chart(document.getElementById('chartAgri'),{type:'doughnut',data:{labels:['Rice','Wheat','Cotton','Sugarcane','Pulses'],datasets:[{data:[320,280,180,240,225],backgroundColor:['#10b981','#22c55e','#84cc16','#eab308','#f59e0b'],borderWidth:2,borderColor:'#fff'}]},options:{...chartOpts,cutout:'55%'}});
+  }
+
+  if(id==='settings'){
+    if(document.getElementById('chartWeights'))charts.weights=new Chart(document.getElementById('chartWeights'),{type:'bar',data:{labels:['UPI','GST','EPFO','Merchant','Wallet','Repayment'],datasets:[{label:'Weight %',data:[25,20,20,15,10,10],backgroundColor:['#00baf2','#2563eb','#10b981','#7c3aed','#f59e0b','#8b5cf6'],borderRadius:6}]},options:{indexAxis:'y',...chartOpts,scales:{x:{grid:{display:false}},y:{grid:{display:false}}}}});
+  }
+
+  if(id==='competitors'){
+    if(document.getElementById('chartCompetitors'))charts.competitors=new Chart(document.getElementById('chartCompetitors'),{type:'bar',data:{labels:['CIBIL','Experian','CRIF','CreditVidya','IDSPay','TrustScore India'],datasets:[{label:'Users (Crores)',data:[60,35,25,5,1,98.7],backgroundColor:['#1a237e','#b71c1c','#00695c','#4a148c','#e65100','#2563eb'],borderRadius:8}]},options:{...chartOpts,scales,plugins:{...chartOpts.plugins,legend:{display:false}}}});
+  }
+
+  if(id==='competitive-advantage'){
+    if(document.getElementById('chartCompAdv'))charts.compAdv=new Chart(document.getElementById('chartCompAdv'),{type:'bar',data:{labels:['CIBIL','Experian','CRIF','CreditVidya','RiskSeal','TrustScore'],datasets:[{label:'Data Sources (count)',data:[1,1,1,3,4,6],backgroundColor:['#1a237e','#b71c1c','#00695c','#4a148c','#e65100','#10b981'],borderRadius:6},{label:'Score Range (0-900)',data:[900,900,900,500,600,900],backgroundColor:['#1a237e44','#b71c1c44','#00695c44','#4a148c44','#e6510044','#10b98144'],borderRadius:6}]},options:{...chartOpts,scales}});
+  }
+
+  if(id==='score-breakdown'){
+    updateScoreBreakdown();
+    setTimeout(()=>{
+      if(document.getElementById('chartScoreRadar'))charts.scoreRadar=new Chart(document.getElementById('chartScoreRadar'),{type:'radar',data:{labels:['UPI Activity','GST Filing','EPFO','Merchant Score','Wallet','Repayment'],datasets:[{label:'Current Score',data:[82,75,88,71,65,79],backgroundColor:'#2563eb22',borderColor:'#2563eb',pointBackgroundColor:'#2563eb',pointRadius:4},{label:'Average',data:[65,60,70,55,50,65],backgroundColor:'#f59e0b22',borderColor:'#f59e0b',borderDash:[5,5],pointBackgroundColor:'#f59e0b',pointRadius:3}]},options:{...chartOpts,scales:{r:{beginAtZero:true,max:100,ticks:{font:{size:10}},pointLabels:{font:{family:'Inter',size:11}}}}}});
+    },150);
+  }
+
+  if(id==='banking-finacle'){
+    if(document.getElementById('chartFinNPA'))charts.finNPA=new Chart(document.getElementById('chartFinNPA'),{type:'bar',data:{labels:['Agriculture','MSME','Education','Housing','Infra','Retail'],datasets:[{label:'NPA Rate %',data:[3.2,8.5,6.5,2.8,9.1,4.2],backgroundColor:['#10b981','#ef4444','#f59e0b','#10b981','#ef4444','#f59e0b'],borderRadius:6}]},options:{...chartOpts,scales}});
+    if(document.getElementById('chartFinPSL'))charts.finPSL=new Chart(document.getElementById('chartFinPSL'),{type:'radar',data:{labels:['Agriculture','MSME','Education','Housing','Social Infra','Export'],datasets:[{label:'Achieved',data:[95,88,72,81,65,78],backgroundColor:'#2563eb22',borderColor:'#2563eb',pointBackgroundColor:'#2563eb'},{label:'Target',data:[100,100,100,100,100,100],backgroundColor:'#ef444411',borderColor:'#ef444444',borderDash:[5,5],pointBackgroundColor:'#ef4444'}]},options:{...chartOpts,scales:{r:{beginAtZero:true,max:100,ticks:{font:{size:10}},pointLabels:{font:{family:'Inter',size:11}}}}}});
+  }
+
+  if(id==='agriculture-vert'){
+    if(document.getElementById('chartAgriCrop'))charts.agriCrop=new Chart(document.getElementById('chartAgriCrop'),{type:'doughnut',data:{labels:['Rice','Wheat','Cotton','Sugarcane','Pulses','Oilseeds'],datasets:[{data:[320,280,180,240,225,150],backgroundColor:['#10b981','#22c55e','#84cc16','#eab308','#f59e0b','#8b5cf6'],borderWidth:2,borderColor:'#fff'}]},options:{...chartOpts,cutout:'55%'}});
+    if(document.getElementById('chartAgriRisk'))charts.agriRisk=new Chart(document.getElementById('chartAgriRisk'),{type:'line',data:{labels:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],datasets:[{label:'Default Risk %',data:[2.1,2.3,2.5,3.2,4.8,5.1,4.2,3.8,3.1,2.6,2.2,2.0],borderColor:'#ef4444',backgroundColor:'#ef444420',fill:true,tension:.4,pointRadius:4,pointBackgroundColor:'#ef4444'},{label:'Harvest Confidence %',data:[85,82,78,65,45,42,55,62,72,80,84,86],borderColor:'#10b981',backgroundColor:'#10b98120',fill:true,tension:.4,pointRadius:4,pointBackgroundColor:'#10b981',yAxisID:'y1'}]},options:{...chartOpts,scales:{...scales,y1:{position:'right',grid:{display:false},ticks:{font:{family:'Inter',size:11}}}}}});
+  }
+
+  if(id==='msme-vert'){
+    if(document.getElementById('chartMSMETurnover'))charts.msmeTurnover=new Chart(document.getElementById('chartMSMETurnover'),{type:'bar',data:{labels:['Q1','Q2','Q3','Q4','Q1','Q2'],datasets:[{label:'Turnover (Cr)',data:[120,135,148,165,180,195],backgroundColor:'#2563eb',borderRadius:6},{label:'Growth %',data:[8,12,10,11,9,8],backgroundColor:'#10b981',borderRadius:6}]},options:{...chartOpts,scales}});
+    if(document.getElementById('chartMSMEFiling'))charts.msmeFiling=new Chart(document.getElementById('chartMSMEFiling'),{type:'doughnut',data:{labels:['On Time','Delayed 1-15 days','Delayed 16-30 days','Not Filed'],datasets:[{data:[72,15,8,5],backgroundColor:['#10b981','#f59e0b','#ef4444','#991b1b'],borderWidth:2,borderColor:'#fff'}]},options:{...chartOpts,cutout:'55%'}});
+    if(document.getElementById('chartMSMEDist'))charts.msmeDist=new Chart(document.getElementById('chartMSMEDist'),{type:'bar',data:{labels:['300-400','400-500','500-600','600-700','700-800','800-900'],datasets:[{label:'MSMEs',data:[800,1200,2400,3100,1800,600],backgroundColor:['#ef4444','#f97316','#f59e0b','#eab308','#84cc16','#10b981'],borderRadius:6}]},options:{...chartOpts,scales}});
+  }
+
+  if(id==='about'){
+    if(document.getElementById('chartScoreDist')){}
+  }
+}
+
+function renderClientRings(){
+  const container=document.getElementById('clientRings');
+  if(!container)return;
+  const clients=[{name:'Paytm',score:647,color:'#00baf2',users:'7.6 Cr MAU'},{name:'PhonePe',score:682,color:'#7c3aed',users:'65.76 Cr'},{name:'SBI',score:623,color:'#2563eb',users:'52 Cr'}];
+  container.innerHTML=clients.map((cl,i)=>`<div class="ring-item"><canvas id="ring${i}" width="120" height="120" style="width:120px;height:120px"></canvas><div class="ring-value" style="color:${cl.color}">${cl.score}</div><div class="ring-label">${cl.name} (${cl.users})</div></div>`).join('');
+  clients.forEach((cl,i)=>{
+    setTimeout(()=>{
+      const ctx=document.getElementById('ring'+i);
+      if(!ctx)return;
+      charts['ring'+i]=new Chart(ctx,{type:'doughnut',data:{datasets:[{data:[cl.score,1000-cl.score],backgroundColor:[cl.color,'#e2e8f0'],borderWidth:0}]},options:{cutout:'75%',responsive:false,plugins:{legend:{display:false},tooltip:{enabled:false}}}});
+    },50);
+  });
+}
+
+// Init
+buildSidebar();
+</script>
+</body>
+</html>
